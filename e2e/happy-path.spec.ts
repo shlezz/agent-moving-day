@@ -50,6 +50,11 @@ test("one source, one target: the whole move", async ({ page }) => {
   await page.getByTestId("toggle-guesses").click();
   await expect(page.getByTestId("review-count")).toHaveText("23 of 33 items will move.");
   await expect(page.getByTestId("toggle-guesses")).toHaveText("Bring back all guesses");
+  // Bringing guesses back leaves "maybe someone else's" guesses switched off.
+  await page.getByTestId("toggle-guesses").click();
+  await expect(page.getByTestId("review-count")).toHaveText("31 of 33 items will move.");
+  await page.getByTestId("toggle-guesses").click();
+  await expect(page.getByTestId("review-count")).toHaveText("23 of 33 items will move.");
   await next(page);
 
   // 4. Sensitive: everything starts off.

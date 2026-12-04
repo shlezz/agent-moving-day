@@ -59,6 +59,10 @@ export function Review() {
   const guesses = items.filter((i) => i.tag === "inferred");
   const others = items.filter((i) => i.maybeOther);
   const guessesOn = guesses.some((i) => i.keep);
+  // Bringing guesses back must not switch on the ones that may be someone
+  // else's: those start off and have their own control.
+  const ownGuesses = guesses.filter((i) => !i.maybeOther);
+  const restorableGuesses = ownGuesses.length > 0 ? ownGuesses : guesses;
   const othersOn = others.some((i) => i.keep);
 
   return (
@@ -71,7 +75,7 @@ export function Review() {
                 type="button"
                 className="link"
                 data-testid="toggle-guesses"
-                onClick={() => setKeep(guesses.map((i) => i.id), !guessesOn)}
+                onClick={() => setKeep((guessesOn ? guesses : restorableGuesses).map((i) => i.id), !guessesOn)}
               >
                 {guessesOn ? t.review.removeGuesses : t.review.restoreGuesses}
               </button>

@@ -37,54 +37,75 @@ const next = async () => {
   await pause(900);
 };
 
+const scrollTo = (selector, block = "start") =>
+  page.evaluate(
+    ([sel, where]) => document.querySelector(sel)?.scrollIntoView({ block: where, behavior: "smooth" }),
+    [selector, block],
+  );
+
+// What an assistant might answer to the overlap prompt for these two exports.
+const overlapReply = "DUPLICATE A5 B4\nCONFLICT A2 B2 | home city differs\n";
+
+// Start
 await page.goto(base);
 await page.waitForSelector('#flow[data-ready="true"]');
-await pause(1600);
+await pause(2200);
 await page.locator("#flow [data-primary]").click();
 await pause(800);
+
+// Where from?
 await page.locator('[data-agent="dot"]').click();
 await pause(400);
 await page.locator('[data-agent="instinct"]').click();
 await pause(700);
 await next();
 
+// Export, once per assistant
 await page.locator("#flow [data-primary]").click();
 await pause(1000);
-await paste("export-drop", fixture("pair-a.md"));
-await pause(1800);
+await paste("export-drop", fixture("clean.md"));
+await pause(1900);
 await next();
 await paste("export-drop", fixture("pair-b.md"));
 await pause(1500);
 await next();
 
+// Review
 await pause(900);
 await page.locator('[data-item="A2"] input').click();
 await pause(600);
 await page.locator('[data-item="A2"] input').click();
 await pause(500);
 await page.getByTestId("toggle-guesses").click();
-await pause(1300);
+await pause(1200);
 await page.getByTestId("toggle-guesses").click();
-await pause(700);
+await pause(600);
+// Skills and workflows: steps grouped under the skill, with its "when" line.
+await page.locator('[data-section="1"] button').first().click();
+await pause(300);
+await page.locator('[data-section="11"] button').first().click();
+await scrollTo('[data-section="11"]');
+await pause(2600);
 await next();
 
-await pause(700);
-await page.locator('[data-item="A19"] input').click();
-await pause(1100);
+// Sensitive: everything starts off
+await pause(800);
+await page.locator('[data-item="A31"] input').click();
+await pause(1200);
 await next();
 
+// Sort out overlaps
 await page.locator("#flow [data-primary]").click();
 await pause(800);
-await paste("overlaps-drop", fixture("pair-reconcile-reply.txt"));
+await paste("overlaps-drop", overlapReply);
 await pause(1700);
 await page.locator('[data-side="a"] .btn').click();
 await pause(1500);
 await page.locator('[data-side="a"] .btn').click();
 await pause(1300);
-await page.locator('[data-side="b"] .btn').click();
-await pause(1200);
 await next();
 
+// Where to?
 await page.locator('[data-agent="claude"]').click();
 await pause(900);
 await page.getByTestId("download").click();
@@ -94,8 +115,11 @@ await page.locator("#flow [data-primary]").click();
 await pause(1100);
 await next();
 
+// Confirm and finish
 await page.locator("#flow [data-primary]").click();
-await pause(2600);
+await pause(700);
+await scrollTo('[data-testid="done"]', "center");
+await pause(3200);
 
 await context.close();
 await browser.close();
