@@ -81,6 +81,9 @@ test("one source, one target: the whole move", async ({ page }) => {
   await page.getByRole("button", { name: "Copy final prompt" }).click();
   expect(await clipboard(page)).toMatch(/snapshot from\s+\d{4}-\d{2}-\d{2}:/);
   await expect(page.getByTestId("done")).toContainText("Keep my-memory.md somewhere safe.");
+  await expect(page.getByTestId("goodbye")).toHaveText(
+    "Hope you said a nice goodbye to Dot. And go easy on Claude, it's only day one.",
+  );
 
   await page.getByTestId("start-over").click();
   await onStep(page, "start");

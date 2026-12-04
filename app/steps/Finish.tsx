@@ -1,6 +1,6 @@
 "use client";
 
-import { useT } from "../i18n";
+import { useLang, useT } from "../i18n";
 import { useOutput } from "../lib/use-output";
 import { useStore } from "../store";
 import { PromptCopy } from "../ui/copy";
@@ -11,12 +11,16 @@ import { ActionBar, markNavigated, StepBody } from "../ui/frame";
  */
 export function Finish({ onDelete }: { onDelete: () => void }) {
   const t = useT();
+  const lang = useLang();
+  const sources = useStore((s) => s.sources);
   const target = useStore((s) => s.target);
   const finished = useStore((s) => s.finished);
   const setFinished = useStore((s) => s.setFinished);
   const startOver = useStore((s) => s.startOver);
   const output = useOutput();
   const name = target?.name.trim() || t.common.yourNewAssistant;
+  // "Dot", "Dot and Instinct", "Dot, Instinct and Muse", in the page's language.
+  const from = new Intl.ListFormat(lang, { type: "conjunction" }).format(sources.map((s) => s.name));
 
   return (
     <>
@@ -35,6 +39,11 @@ export function Finish({ onDelete }: { onDelete: () => void }) {
               <span className="mark mark-sweep">{t.finish.doneTitle}</span>
             </h2>
             <div className="mt-6 max-w-[38rem] space-y-3">
+              {from ? (
+                <p className="text-lg" data-testid="goodbye">
+                  <span dir="auto">{t.finish.goodbye(from, name)}</span>
+                </p>
+              ) : null}
               <p className="text-lg">{t.finish.keepSafe}</p>
               <p className="text-muted">{t.finish.limits}</p>
             </div>

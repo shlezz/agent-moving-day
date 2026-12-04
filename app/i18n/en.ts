@@ -70,6 +70,7 @@ export const en = {
 
   start: {
     title: "Moving to a new AI assistant? Take what it knows about you.",
+    tagline: "No boxes, no bubble wrap. About five minutes.",
     cta: "Start moving day",
     note: "Runs in your browser. Nothing is uploaded.",
   },
@@ -217,6 +218,8 @@ export const en = {
       `When ${name} has shown you what it would save and it looks right, send it this.`,
     copyFinal: "Copy final prompt",
     doneTitle: "You're moved in.",
+    goodbye: (from: string, to: string) =>
+      `Hope you said a nice goodbye to ${from}. And go easy on ${to}, it's only day one.`,
     keepSafe: "Keep my-memory.md somewhere safe. It is yours and works with any assistant.",
     limits:
       "Your new assistant decides how much it actually stores. The final prompt asks it to report what it could not save.",
