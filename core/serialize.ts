@@ -1,5 +1,11 @@
 import { SECTION_ORDER, sectionHeading } from "./sections";
-import { PROJECTS_SECTION, type MemoryExport, type MemoryItem, type SectionId } from "./types";
+import {
+  PROJECTS_SECTION,
+  SKILLS_SECTION,
+  type MemoryExport,
+  type MemoryItem,
+  type SectionId,
+} from "./types";
 
 export interface SerializeOptions {
   /** Write items that are switched off as well. Default: only kept items. */
@@ -18,11 +24,11 @@ export function formatItem(item: Pick<MemoryItem, "tag" | "maybeOther" | "date" 
 }
 
 /**
- * Write a memory file in format v0.3. The output parses back to the same
+ * Write a memory file in format v0.4. The output parses back to the same
  * items, so `my-memory.md` can be fed to this tool again later.
  */
 export function serialize(
-  memory: Pick<MemoryExport, "agent" | "exportDate" | "notCovered" | "projects" | "items">,
+  memory: Pick<MemoryExport, "agent" | "exportDate" | "notCovered" | "projects" | "skills" | "items">,
   options: SerializeOptions = {},
 ): string {
   const items = memory.items.filter(
@@ -47,7 +53,11 @@ export function serialize(
     }
 
     if (section === PROJECTS_SECTION) {
-      out.push(...serializeProjects(memory, inSection));
+      const groups = memory.projects.map((p) => ({ name: p.name, line: p.status && `status: ${p.status}` }));
+      out.push(...serializeGroups(groups, inSection, (i) => i.project));
+    } else if (section === SKILLS_SECTION) {
+      const groups = (memory.skills ?? []).map((s) => ({ name: s.name, line: s.when && `when: ${s.when}` }));
+      out.push(...serializeGroups(groups, inSection, (i) => i.skill));
     } else {
       out.push(...inSection.map(formatItem));
     }
@@ -56,28 +66,33 @@ export function serialize(
   return out.join("\n") + "\n";
 }
 
-function serializeProjects(
-  memory: Pick<MemoryExport, "projects">,
+/**
+ * A section whose items sit under named sub-headings: projects with their
+ * status line, skills with their "when" line.
+ */
+function serializeGroups(
+  groups: { name: string; line?: string }[],
   items: MemoryItem[],
+  groupOf: (item: MemoryItem) => string | undefined,
 ): string[] {
   const out: string[] = [];
 
-  const loose = items.filter((i) => !i.project);
-  out.push(...loose.map(formatItem));
+  out.push(...items.filter((i) => !groupOf(i)).map(formatItem));
 
-  // Projects in the order they were declared, then any that only items name.
-  const names = memory.projects.map((p) => p.name);
+  // Groups in the order they were declared, then any that only items name.
+  const names = groups.map((g) => g.name);
   for (const item of items) {
-    if (item.project && !names.includes(item.project)) names.push(item.project);
+    const name = groupOf(item);
+    if (name && !names.includes(name)) names.push(name);
   }
 
   for (const name of names) {
-    const own = items.filter((i) => i.project === name);
+    const own = items.filter((i) => groupOf(i) === name);
     if (own.length === 0) continue;
     if (out.length > 0) out.push("");
     out.push(`### ${name}`);
-    const status = memory.projects.find((p) => p.name === name)?.status;
-    if (status) out.push(`status: ${status}`);
+    const line = groups.find((g) => g.name === name)?.line;
+    if (line) out.push(line);
     out.push(...own.map(formatItem));
   }
 

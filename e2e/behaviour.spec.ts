@@ -14,14 +14,14 @@ test("state survives a refresh, and delete wipes it", async ({ page }) => {
   await paste(page, "export-drop", fixture("clean.md"));
   await next(page);
   await page.locator('[data-item="A2"]').getByRole("checkbox").uncheck();
-  await expect(page.getByTestId("review-count")).toHaveText("27 of 30 items will move.");
+  await expect(page.getByTestId("review-count")).toHaveText("30 of 33 items will move.");
   // Let the write to IndexedDB land before reloading.
   await page.waitForTimeout(300);
 
   await page.reload();
   await expect(page.locator('#flow[data-ready="true"]')).toBeVisible();
   await onStep(page, "review");
-  await expect(page.getByTestId("review-count")).toHaveText("27 of 30 items will move.");
+  await expect(page.getByTestId("review-count")).toHaveText("30 of 33 items will move.");
 
   await page.getByTestId("delete-all").click();
   await page.getByTestId("confirm-delete").click();
@@ -134,7 +134,7 @@ test("Hebrew interface at /he/: right-to-left, translated, same flow", async ({ 
   await page.getByRole("button", { name: "Dot", exact: true }).click();
   await next(page);
   await paste(page, "export-drop", fixture("clean.md"));
-  await expect(page.getByTestId("export-result")).toHaveText("נמצאו 33 פריטים ב-10 קטגוריות.");
+  await expect(page.getByTestId("export-result")).toHaveText("נמצאו 36 פריטים ב-11 קטגוריות.");
   // The prompt itself stays in English, left to right.
   await expect(page.locator(".prompt").first()).toHaveAttribute("dir", "ltr");
 
@@ -143,7 +143,7 @@ test("Hebrew interface at /he/: right-to-left, translated, same flow", async ({ 
   await open(page, "/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await onStep(page, "export");
-  await expect(page.getByTestId("export-result")).toHaveText("Found 33 items in 10 sections.");
+  await expect(page.getByTestId("export-result")).toHaveText("Found 36 items in 11 sections.");
 });
 
 test("dark theme can be chosen and is remembered", async ({ page }) => {

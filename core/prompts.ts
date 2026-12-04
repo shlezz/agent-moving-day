@@ -13,7 +13,7 @@ export type PromptName =
 
 /** File name of each prompt inside /prompts. */
 export const PROMPT_FILES: Record<PromptName, string> = {
-  export: "export.v3.txt",
+  export: "export.v4.txt",
   fixup: "fixup.txt",
   gapcheck: "gapcheck.txt",
   reconcile: "reconcile.txt",

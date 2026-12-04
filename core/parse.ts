@@ -2,12 +2,14 @@ import { matchSection, matchSectionByKeyword, SECTIONS } from "./sections";
 import {
   PROJECTS_SECTION,
   SENSITIVE_SECTION,
+  SKILLS_SECTION,
   type ExportSummary,
   type MemoryExport,
   type MemoryItem,
   type ParseOptions,
   type Project,
   type SectionId,
+  type Skill,
   type Tag,
 } from "./types";
 
@@ -34,6 +36,7 @@ const CHECKBOX = /^\[[ xX]\]\s+/;
 const HEADER_FIELD =
   /^[>*\-•\s]*(agent name|assistant name|export date|not covered)\s*\**\s*[:：]\s*(.*)$/i;
 const STATUS = /^[>*\-•\s]*status\s*\**\s*[:：]\s*(.*)$/i;
+const WHEN = /^[>*\-•\s]*(?:when|trigger|use when|used when|runs)\s*\**\s*[:：]\s*(.*)$/i;
 const EMPTY_WORD = /^[(\[]?(none|n\/a|nothing|no items|empty|אין)[)\]]?\.?$/i;
 const STRAY_EMPTY =
   /^[>*\-•\s]*[^:：\[\]]{1,40}[:：]\s*\**\s*[(]?(none|n\/a|nothing|no items|אין)[)]?\.?\s*\**$/i;
@@ -200,25 +203,39 @@ export function parse(input: string, options: ParseOptions = {}): MemoryExport {
   let exportDate: string | undefined;
   let notCovered: string | undefined;
   const projects: Project[] = [];
+  const skills: Skill[] = [];
   const unparsed: string[] = [];
   const drafts: Omit<MemoryItem, "id" | "source" | "keep">[] = [];
 
   let section: SectionId | null = null;
   let sectionLevel: number | null = null;
   let project: Project | undefined;
+  let skill: Skill | undefined;
   let lastItemLine = false;
 
   const enterSection = (id: SectionId) => {
     section = id;
     project = undefined;
+    skill = undefined;
   };
 
-  const enterProject = (name: string) => {
+  // Projects and Skills are the two sections whose items sit under a named
+  // sub-heading.
+  const isGrouped = () => section === PROJECTS_SECTION || section === SKILLS_SECTION;
+
+  const enterGroup = (name: string) => {
     const clean = unwrap(name);
     if (!clean) return;
-    const existing = projects.find((p) => p.name.toLowerCase() === clean.toLowerCase());
-    project = existing ?? { name: clean };
-    if (!existing) projects.push(project);
+    const same = (x: { name: string }) => x.name.toLowerCase() === clean.toLowerCase();
+    if (section === PROJECTS_SECTION) {
+      const existing = projects.find(same);
+      project = existing ?? { name: clean };
+      if (!existing) projects.push(project);
+    } else if (section === SKILLS_SECTION) {
+      const existing = skills.find(same);
+      skill = existing ?? { name: clean };
+      if (!existing) skills.push(skill);
+    }
   };
 
   const addSegments = (segments: Segment[]) => {
@@ -227,6 +244,7 @@ export function parse(input: string, options: ParseOptions = {}): MemoryExport {
       drafts.push({
         section: section ?? "other",
         project: section === PROJECTS_SECTION ? project?.name : undefined,
+        skill: section === SKILLS_SECTION ? skill?.name : undefined,
         tag: seg.tag,
         maybeOther: seg.maybeOther,
         date: seg.date,
@@ -290,8 +308,8 @@ export function parse(input: string, options: ParseOptions = {}): MemoryExport {
       if (agrees) {
         sectionLevel = level;
         enterSection(matched!);
-      } else if (section === PROJECTS_SECTION) {
-        enterProject(text);
+      } else if (isGrouped()) {
+        enterGroup(text);
       }
       continue;
     }
@@ -306,7 +324,7 @@ export function parse(input: string, options: ParseOptions = {}): MemoryExport {
       // A numbered list item ("4. I run a project called...") is not a heading.
       const looksLikeTitle =
         title.split(/\s+/).length <= 6 && !/^(i|i'm|my|we|our)\b/i.test(title) && !/[.!?]$/.test(title);
-      if (n >= 1 && n <= 10 && looksLikeTitle && matchSectionByKeyword(title) === n) {
+      if (n >= 1 && n <= 11 && looksLikeTitle && matchSectionByKeyword(title) === n) {
         sectionLevel ??= 2;
         enterSection(n as SectionId);
         lastItemLine = false;
@@ -319,8 +337,8 @@ export function parse(input: string, options: ParseOptions = {}): MemoryExport {
       if (canonical !== undefined) {
         sectionLevel ??= 2;
         enterSection(canonical);
-      } else if (section === PROJECTS_SECTION) {
-        enterProject(plainTitle);
+      } else if (isGrouped()) {
+        enterGroup(plainTitle);
       }
       continue;
     }
@@ -330,6 +348,15 @@ export function parse(input: string, options: ParseOptions = {}): MemoryExport {
     if (status && section === PROJECTS_SECTION) {
       const value = stripTags(unwrap(status[1]));
       if (project && value && !project.status) project.status = value;
+      lastItemLine = false;
+      continue;
+    }
+
+    // "when: ..." under a skill: when it runs, or when the user asks for it.
+    const when = line.match(WHEN);
+    if (when && section === SKILLS_SECTION) {
+      const value = stripTags(unwrap(when[1]));
+      if (skill && value && !skill.when) skill.when = value;
       lastItemLine = false;
       continue;
     }
@@ -390,6 +417,7 @@ export function parse(input: string, options: ParseOptions = {}): MemoryExport {
     id: `${prefix}${n++}`,
     section: d.section,
     ...(d.project !== undefined ? { project: d.project } : {}),
+    ...(d.skill !== undefined ? { skill: d.skill } : {}),
     tag: d.tag,
     maybeOther: d.maybeOther,
     ...(d.date !== undefined ? { date: d.date } : {}),
@@ -403,6 +431,7 @@ export function parse(input: string, options: ParseOptions = {}): MemoryExport {
     ...(exportDate !== undefined ? { exportDate } : {}),
     ...(notCovered !== undefined ? { notCovered } : {}),
     projects,
+    skills,
     items,
     unparsed,
   };

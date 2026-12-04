@@ -65,6 +65,7 @@ export const en = {
     8: "Open commitments",
     9: "Rules and boundaries",
     10: "Sensitive",
+    11: "Skills and workflows",
     other: "Other",
   } as Record<SectionId, string>,
 
@@ -136,6 +137,10 @@ export const en = {
     alsoFrom: (names: string) => `also in ${names}`,
     status: "Status",
     noProject: "Not under a project",
+    when: "When",
+    noSkill: "Not under a skill",
+    skillsHint:
+      "These move as written instructions, not as working skills. Your new assistant needs its own tools to carry them out.",
     otherHint: "These didn't fit a category. Keep what matters.",
     emptySections: (names: string) => `Nothing came back for ${names}.`,
     sensitiveNext: (count: number) =>
@@ -239,6 +244,7 @@ export const en = {
       "This is a one-time move, not a live sync.",
       "You get what the assistant is able and willing to report. Expect gaps.",
       "Assistants sometimes state guesses as facts. That is why there is a review step.",
+      "Skills and workflows move as written instructions. The new assistant needs its own tools to carry them out.",
       "The new assistant decides how much it actually stores. The final prompt asks it to report what it could not save.",
       "Pasting your memory into a new assistant shares it with that company. The Sensitive screen exists so that this is a choice.",
     ],

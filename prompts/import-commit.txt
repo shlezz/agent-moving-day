@@ -4,6 +4,9 @@ Approved. Save the new items to your memory.
 - Treat "inferred" items as likely but unconfirmed.
 - Treat "Rules and boundaries" as instructions from me that
   apply from now on.
+- Treat "Skills and workflows" as procedures to follow when
+  I ask for them or when their "when" line applies. If a step
+  needs a tool you do not have, tell me instead of improvising.
 - Items under "Open commitments" are a snapshot from
   {{export_date}}: ask me before acting on any of them.
 When you are done, tell me in two lines what you saved and

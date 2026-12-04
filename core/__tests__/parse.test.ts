@@ -15,8 +15,8 @@ describe("clean export", () => {
 
   it("finds every item in every section", () => {
     const summary = summarize(memory);
-    expect(summary.items).toBe(33);
-    expect(summary.sections).toBe(10);
+    expect(summary.items).toBe(36);
+    expect(summary.sections).toBe(11);
     expect(summary.unparsed).toBe(0);
   });
 
@@ -35,6 +35,16 @@ describe("clean export", () => {
     const lumen = memory.items.filter((i) => i.project === "Lumen Desk");
     expect(lumen).toHaveLength(3);
     expect(memory.items.filter((i) => i.project === "Kitchen renovation")).toHaveLength(2);
+  });
+
+  it("reads a skill, its 'when' line and its steps", () => {
+    expect(memory.skills).toEqual([
+      { name: "Weekly studio report", when: 'every Friday afternoon, or when I ask for "the weekly"' },
+    ]);
+    const steps = memory.items.filter((i) => i.section === 11);
+    expect(steps).toHaveLength(3);
+    expect(steps.every((i) => i.skill === "Weekly studio report" && i.keep)).toBe(true);
+    expect(steps[0]).toMatchObject({ tag: "stated", date: "2026-08-10" });
   });
 
   it("switches off sensitive items and items that may be someone else's", () => {
@@ -165,6 +175,34 @@ describe("parser tolerance", () => {
     expect(memory.unparsed).toEqual([]);
     expect(memory.items).toHaveLength(3);
     expect(memory.items[1]).toMatchObject({ tag: "inferred", date: "2026-11", section: 1 });
+  });
+
+  it("reads skills and workflows written loosely", () => {
+    const memory = parseFixture("skills.md");
+    expect(memory.unparsed).toEqual([]);
+    expect(memory.skills).toEqual([
+      { name: "Weekly studio report", when: "every Friday afternoon" },
+      { name: "Trip planner", when: 'I say "plan a trip"' },
+      { name: "תזכורת לחשבוניות", when: "בכל ראשון לחודש" },
+    ]);
+    expect(memory.items.filter((i) => i.section === 11).map((i) => [i.skill, i.tag, i.text])).toEqual([
+      ["Weekly studio report", "stated", "Pull this week's new sign-ups from the dashboard."],
+      ["Weekly studio report", "stated", "Compare them with last week."],
+      ["Weekly studio report", "untagged", "Send me the result."],
+      ["Trip planner", "stated", "Ask me for dates and budget first."],
+      ["Trip planner", "inferred", "Prefer trains over flights under five hours."],
+      ["Trip planner", "stated", "Send me the result."],
+      ["תזכורת לחשבוניות", "stated", "לעבור על החשבוניות הפתוחות ולשלוח לי רשימה."],
+    ]);
+    // A routine is not a skill: section 7 is untouched.
+    expect(texts(memory, 7)).toHaveLength(1);
+    expect(memory.items.find((i) => i.section === 7)!.skill).toBeUndefined();
+  });
+
+  it("still reads '## 11. Other' from files written before skills existed", () => {
+    const memory = parse("## 1. Profile\n- [stated] A\n\n## 11. Other\n- [inferred] B\n");
+    expect(memory.items.map((i) => i.section)).toEqual([1, "other"]);
+    expect(memory.skills).toEqual([]);
   });
 
   it("does not normalise Hebrew or mixed text", () => {

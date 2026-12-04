@@ -106,7 +106,7 @@ describe("prompts", () => {
   });
 
   it("leaves the export prompt untouched", () => {
-    const raw = prompt("export.v3.txt");
+    const raw = prompt("export.v4.txt");
     expect(fillPrompt(raw)).toBe(raw);
   });
 });

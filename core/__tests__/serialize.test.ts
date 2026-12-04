@@ -4,7 +4,15 @@ import { formatItem, serialize } from "../serialize";
 import { fixture, parseFixture } from "./helpers";
 
 const strip = (memory: ReturnType<typeof parse>) =>
-  memory.items.map(({ section, project, tag, maybeOther, date, text }) => ({ section, project, tag, maybeOther, date, text }));
+  memory.items.map(({ section, project, skill, tag, maybeOther, date, text }) => ({
+    section,
+    project,
+    skill,
+    tag,
+    maybeOther,
+    date,
+    text,
+  }));
 
 describe("serialize", () => {
   it("writes a clean export back byte for byte", () => {
@@ -13,13 +21,14 @@ describe("serialize", () => {
     expect(serialize(memory, { includeRemoved: true })).toBe(source);
   });
 
-  it.each(["clean.md", "hebrew-mixed.md", "noisy-v1.md", "people-paragraph.md", "renamed-headings.md", "dates.md"])(
+  it.each(["clean.md", "hebrew-mixed.md", "noisy-v1.md", "people-paragraph.md", "renamed-headings.md", "dates.md", "skills.md"])(
     "round-trips %s",
     (file) => {
       const first = parseFixture(file);
       const second = parse(serialize(first, { includeRemoved: true }));
       expect(strip(second)).toEqual(strip(first));
       expect(second.projects).toEqual(first.projects);
+      expect(second.skills).toEqual(first.skills);
       expect(second.agent).toBe(first.agent);
       expect(second.unparsed).toEqual([]);
     },
@@ -31,7 +40,7 @@ describe("serialize", () => {
     expect(text).not.toContain("migraines");
     expect(text).not.toContain("Formula 1");
     expect(text).toContain("## 10. Sensitive\nnone");
-    expect(parse(text).items).toHaveLength(28);
+    expect(parse(text).items).toHaveLength(31);
   });
 
   it("writes 'none' for empty sections and skips an empty Other", () => {
@@ -44,7 +53,7 @@ describe("serialize", () => {
   it("writes unplaced items under an extra Other heading", () => {
     const memory = parse("## 1. Profile\n- [stated] A\n## Trivia\n- [inferred] B\n");
     const text = serialize(memory);
-    expect(text).toContain("## 11. Other\n- [inferred] B");
+    expect(text).toContain("## 12. Other\n- [inferred] B");
     expect(parse(text).items.at(-1)!.section).toBe("other");
   });
 
@@ -54,6 +63,15 @@ describe("serialize", () => {
     const text = serialize(memory);
     expect(text).toContain("### Lumen Desk");
     expect(text).not.toContain("Kitchen renovation");
+  });
+
+  it("writes skills with their 'when' line and drops a skill with no steps left", () => {
+    const memory = parseFixture("skills.md");
+    const text = serialize(memory);
+    expect(text).toContain("## 11. Skills and workflows\n### Weekly studio report\nwhen: every Friday afternoon\n- [stated] Pull");
+    expect(text).toContain("### תזכורת לחשבוניות\nwhen: בכל ראשון לחודש");
+    for (const item of memory.items) if (item.skill === "Trip planner") item.keep = false;
+    expect(serialize(memory)).not.toContain("Trip planner");
   });
 
   it("keeps an item on one line and omits the tag when untagged", () => {

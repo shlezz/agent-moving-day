@@ -154,6 +154,7 @@ export function readClaudeCodeMemory(projectsDir: string, options: ReadOptions =
     exportDate: options.today ?? new Date().toISOString().slice(0, 10),
     notCovered: "CLAUDE.md files and chat history",
     projects,
+    skills: [],
     items,
     unparsed,
   };

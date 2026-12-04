@@ -1,5 +1,5 @@
 import { defaultKeep } from "./parse";
-import type { MemoryExport, MemoryItem, Project, Tag } from "./types";
+import type { MemoryExport, MemoryItem, Project, Skill, Tag } from "./types";
 
 /**
  * Merging several exports into one working set.
@@ -78,6 +78,23 @@ export function mergeExports(exports: MemoryExport[], options: MergeOptions = {}
     }
   }
 
+  // Skills: one entry per name. The first "when" line seen is kept.
+  const skills: Skill[] = [];
+  const skillNames = new Map<string, string>();
+  for (const e of exports) {
+    for (const s of e.skills ?? []) {
+      const key = normalizeText(s.name);
+      const existingName = skillNames.get(key);
+      if (existingName === undefined) {
+        skillNames.set(key, s.name);
+        skills.push({ ...s });
+        continue;
+      }
+      const existing = skills.find((x) => x.name === existingName)!;
+      if (s.when && !existing.when) existing.when = s.when;
+    }
+  }
+
   const items: MemoryItem[] = [];
   const seen = new Map<string, number>();
   let duplicatesFolded = 0;
@@ -86,9 +103,13 @@ export function mergeExports(exports: MemoryExport[], options: MergeOptions = {}
     for (const original of e.items) {
       const item: MemoryItem = { ...original };
       if (item.project) item.project = projectNames.get(normalizeText(item.project)) ?? item.project;
+      if (item.skill) item.skill = skillNames.get(normalizeText(item.skill)) ?? item.skill;
 
+      // The same sentence under two different projects or skills is two
+      // different items: "Send me the result" can end more than one skill.
       const norm = normalizeText(item.text);
-      const key = norm ? `${item.section}|${norm}` : `id|${item.id}`;
+      const group = normalizeText(item.project ?? item.skill ?? "");
+      const key = norm ? `${item.section}|${group}|${norm}` : `id|${item.id}`;
       const at = seen.get(key);
       if (at === undefined) {
         seen.set(key, items.length);
@@ -126,6 +147,7 @@ export function mergeExports(exports: MemoryExport[], options: MergeOptions = {}
     ...(exportDate ? { exportDate } : {}),
     ...(notes.length > 0 ? { notCovered: notes.join("; ") } : {}),
     projects,
+    skills,
     items,
     unparsed: exports.flatMap((e) => e.unparsed),
     sources,
@@ -149,11 +171,18 @@ export function appendToExport(
     if (!existing) projects.push({ ...p });
     else if (!existing.status && p.status) existing.status = p.status;
   }
+  const skills = (base.skills ?? []).map((s) => ({ ...s }));
+  for (const s of extra.skills ?? []) {
+    const existing = skills.find((x) => normalizeText(x.name) === normalizeText(s.name));
+    if (!existing) skills.push({ ...s });
+    else if (!existing.when && s.when) existing.when = s.when;
+  }
   return {
     agent: base.agent,
     exportDate: base.exportDate ?? extra.exportDate,
     notCovered: base.notCovered ?? extra.notCovered,
     projects,
+    skills,
     items: [...base.items, ...extra.items],
     unparsed: options.replaceUnparsed ? extra.unparsed : [...base.unparsed, ...extra.unparsed],
   };

@@ -65,6 +65,25 @@ describe("mergeExports", () => {
     expect(merged.items.map((i) => i.project)).toEqual(["Lumen Desk", "Lumen Desk"]);
   });
 
+  it("unions skills by name and never folds the same step across two skills", () => {
+    const one = parseFixture("skills.md", { idPrefix: "A", source: "One" });
+    const two = parse(
+      "## 11. Skills and workflows\n### trip planner\nwhen: before holidays\n- [stated] Ask me for dates and budget first.\n- [stated] Check the school calendar.\n",
+      { idPrefix: "B", source: "Two" },
+    );
+    const merged = mergeExports([one, two]);
+    expect(merged.skills!.map((s) => s.name)).toEqual(["Weekly studio report", "Trip planner", "תזכורת לחשבוניות"]);
+    // The first "when" seen is kept.
+    expect(merged.skills![1].when).toBe('I say "plan a trip"');
+    // "Send me the result." ends two different skills, so both copies stay.
+    expect(merged.items.filter((i) => i.text === "Send me the result.")).toHaveLength(2);
+    // The same step of the same skill, from two assistants, is folded.
+    const ask = merged.items.filter((i) => i.text === "Ask me for dates and budget first.");
+    expect(ask).toHaveLength(1);
+    expect(ask[0]).toMatchObject({ skill: "Trip planner", alsoFrom: ["Two"] });
+    expect(merged.items.find((i) => i.text === "Check the school calendar.")!.skill).toBe("Trip planner");
+  });
+
   it("produces a file that parses back with the merged header", () => {
     const merged = mergeExports([a(), b()], { today: "2026-12-04" });
     const again = parse(serialize(merged));
@@ -82,8 +101,8 @@ describe("appendToExport", () => {
       source: "Juniper",
     });
     const combined = appendToExport(base, extra);
-    expect(combined.items).toHaveLength(34);
-    expect(combined.items.at(-1)).toMatchObject({ id: "A34", section: 2, text: "I like jazz." });
+    expect(combined.items).toHaveLength(37);
+    expect(combined.items.at(-1)).toMatchObject({ id: "A37", section: 2, text: "I like jazz." });
     expect(combined.agent).toBe("Juniper");
   });
 

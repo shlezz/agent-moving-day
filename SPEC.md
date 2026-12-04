@@ -1,8 +1,8 @@
-# Portable memory file, format v0.3
+# Portable memory file, format v0.4
 
 A single Markdown file that holds what an AI assistant knows about a person.
 
-- An assistant writes `memory-export.md` when asked with the [export prompt](prompts/export.v3.txt).
+- An assistant writes `memory-export.md` when asked with the [export prompt](prompts/export.v4.txt).
 - Agent Moving Day writes `my-memory.md` after the person has reviewed it.
 
 Both use the same format. It is plain Markdown: readable without any tool, and
@@ -29,7 +29,7 @@ Not covered: <one line>
 
 ## 2. Sections
 
-Ten sections, always in this order, each a second-level heading.
+Eleven sections, always in this order, each a second-level heading.
 
 ```
 ## 1. Profile
@@ -42,6 +42,7 @@ Ten sections, always in this order, each a second-level heading.
 ## 8. Open commitments
 ## 9. Rules and boundaries
 ## 10. Sensitive
+## 11. Skills and workflows
 ```
 
 An empty section contains the single word `none`.
@@ -52,8 +53,12 @@ An empty section contains the single word `none`.
   details about them (birthday, employer, medical) go in **Sensitive**.
 - **Sensitive** holds health, finances, and personal details about family
   members.
-- Sections 1 to 6, 9 and 10 hold **durable** items only: things likely to still
-  be true or useful three months from now.
+- **Skills and workflows** holds procedures the user taught the assistant or
+  set up with it: how to do something. *When* the assistant does something on
+  its own stays in **Routines**. Abilities the assistant was built with are
+  left out.
+- Sections 1 to 6 and 9 to 11 hold **durable** items only: things likely to
+  still be true or useful three months from now.
 - Sections 7 and 8 hold **everything currently active**, durable or not.
 - Never, in any section: passwords, API keys, payment details, ID numbers.
 
@@ -67,6 +72,24 @@ project's items.
 status: free text, no tags
 - [stated] [2026-11-24] key fact
 ```
+
+### Skills and workflows
+
+Section 11 uses a third-level heading per skill, then a `when:` line saying
+when it runs or when the user asks for it, then the steps, one per line, in
+order.
+
+```
+### Weekly studio report
+when: every Friday afternoon, or when I ask for "the weekly"
+- [stated] Pull this week's new sign-ups from the dashboard.
+- [stated] Compare them with last week and note the change in one line.
+- [stated] Draft a five-line summary and show it to me before sending. Needs email access.
+```
+
+A skill moves as written instructions, not as a working capability. A step
+names any tool or connection it needs, so the next assistant can say plainly
+which steps it can and cannot carry out.
 
 ## 3. Items
 
@@ -131,6 +154,12 @@ status: private beta, launching in spring
 
 ## 10. Sensitive
 - [stated] [2026-04] Mika's birthday is 12 June.
+
+## 11. Skills and workflows
+### Weekly studio report
+when: every Friday afternoon
+- [stated] Pull this week's new sign-ups from the dashboard.
+- [stated] Draft a five-line summary and show it to me before sending.
 ```
 
 A longer one is in [`core/__fixtures__/clean.md`](core/__fixtures__/clean.md).
@@ -155,6 +184,8 @@ accepts all of them without complaint. Each has a fixture in
 | Unknown or renamed headings | Match by leading number first, then by keyword. Anything unmatched goes to an extra "Other" section. Nothing is dropped. | `renamed-headings.md` |
 | A first-level title (`# Memory export`) and free text before section 1 | Skip. | `title-and-notes.md` |
 | Hebrew, English and mixed lines | Do not normalise the text. | `hebrew-mixed.md` |
+| Skills written loosely: a bold skill name, `Trigger:` instead of `when:`, numbered or untagged steps | Read them as skills and steps. | `skills.md` |
+| No section 11 at all, or `## 11. Other` from a v0.3 file | Read the file as before. Skills are simply empty. | |
 | Content wrapped in a code fence, inside a chat reply | Unwrap. | `code-fence.md` |
 
 The reference parser also accepts: sections at any heading level (with deeper
@@ -171,21 +202,24 @@ When several exports are combined:
 
 - The header reads `Agent name: merged (A, B)`.
 - Items with the same normalised text in the same section are folded into one.
-  `stated` wins over `inferred`, then the newer date wins.
+  `stated` wins over `inferred`, then the newer date wins. In Projects and in
+  Skills the item must also sit under the same project or skill: the same
+  step can end two different skills.
 - Nothing else is merged automatically. Duplicates across languages, and
   conflicts, need a person to decide.
-- Items that could not be placed are written under `## 11. Other`.
+- Items that could not be placed are written under `## 12. Other`.
 
 ## 7. Data model
 
 ```ts
 type Tag = 'stated' | 'inferred' | 'untagged';
-type SectionId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 'other';
+type SectionId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 'other';
 
 interface MemoryItem {
   id: string;            // assigned by the reader, stable within a session
   section: SectionId;
   project?: string;      // for section 4
+  skill?: string;        // for section 11
   tag: Tag;
   maybeOther: boolean;   // [other?]
   date?: string;         // as written
@@ -200,6 +234,7 @@ interface MemoryExport {
   exportDate?: string;
   notCovered?: string;
   projects: { name: string; status?: string }[];
+  skills?: { name: string; when?: string }[];
   items: MemoryItem[];
   unparsed: string[];    // lines that could not be placed
 }
@@ -209,4 +244,9 @@ interface MemoryExport {
 
 The version is the number in this document's title. A change that makes
 existing files unreadable bumps it. The export prompt carries its own version
-in its file name (`export.v3.txt`) and may change more often than the format.
+in its file name (`export.v4.txt`) and may change more often than the format.
+
+| Version | Change |
+|---|---|
+| v0.4 | Added section 11, Skills and workflows. The catch-all "Other" moved from 11 to 12. v0.3 files are still read correctly. |
+| v0.3 | First published version. |

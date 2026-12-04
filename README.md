@@ -43,11 +43,20 @@ direction and nothing is normalised. The interface is in English, with light
 and dark themes, and works on a phone. A Hebrew, right-to-left version of the
 interface lives at `/he/`.
 
+## What moves
+
+| Moves | Does not move |
+|---|---|
+| What the assistant knows about you: profile, preferences, projects, people, tools you use, routines, open commitments, rules. | Chat history and files. |
+| Sensitive details, only the ones you switch on. | Connectors, integrations and the assistant's built-in abilities. |
+| Skills and workflows you taught it, as step-by-step instructions with a "when" line. | A working copy of a skill. The new assistant follows the instructions with its own tools. |
+
 ## Honest limits
 
 - This is a one-time move, not a live sync.
 - You get what the assistant is able and willing to report. Expect gaps.
 - Assistants sometimes state guesses as facts. That is why there is a review step.
+- Skills and workflows move as written instructions, not as working skills. The new assistant needs its own tools to carry them out, and the import prompt asks it to say which steps it cannot do.
 - The new assistant decides how much it actually stores. The final prompt asks it to report what it could not save.
 - Pasting your memory into a new assistant shares it with that vendor. The Sensitive screen exists so that this is a choice.
 
@@ -77,7 +86,7 @@ that assistant for real. Notes are written from observed behaviour, never guesse
 
 ## The format
 
-One Markdown file: three header lines, ten fixed sections, one item per line.
+One Markdown file: three header lines, eleven fixed sections, one item per line.
 
 ```
 - [stated | inferred] [other?] [YYYY-MM-DD or YYYY-MM] content
@@ -185,6 +194,8 @@ needs Pages switched on with "GitHub Actions" as the source.
   with the App Router and `output: "export"`.
 - **The Hebrew interface is a route**, `/he/`, rendered at build time. There is
   no language switch in the header.
+- **Skills and workflows** are a new eleventh section (format v0.4, export
+  prompt v4). The plan moved memory only.
 - **The reconcile prompt** gained two lines: what each input line looks like,
   and what to answer when nothing is found.
 - **The import prompt** gets one extra paragraph when overlaps were skipped or

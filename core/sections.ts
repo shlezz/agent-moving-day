@@ -78,19 +78,25 @@ export const SECTIONS: SectionDef[] = [
     keywords: ["sensitive", "confidential", "רגיש"],
     durable: true,
   },
+  {
+    id: 11,
+    title: "Skills and workflows",
+    keywords: ["skill", "workflow", "playbook", "automation", "כישורים", "תהליכי עבודה"],
+    durable: true,
+  },
 ];
 
 export const OTHER_SECTION_TITLE = "Other";
 
 /** All section ids in file order, with 'other' last. */
-export const SECTION_ORDER: SectionId[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, "other"];
+export const SECTION_ORDER: SectionId[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, "other"];
 
 /**
  * Keyword matching order. "Communication preferences" must be tried before
  * "Interests and personal preferences", and Sensitive before the rest, so a
  * heading like "Sensitive: health and people" lands in the right place.
  */
-const SECTION_MATCH_ORDER: SectionId[] = [10, 3, 8, 7, 9, 4, 5, 6, 2, 1];
+const SECTION_MATCH_ORDER: SectionId[] = [10, 11, 3, 8, 7, 9, 4, 5, 6, 2, 1];
 
 const byId = new Map<SectionId, SectionDef>(SECTIONS.map((s) => [s.id, s]));
 
@@ -98,22 +104,24 @@ export function sectionTitle(id: SectionId): string {
   return id === "other" ? OTHER_SECTION_TITLE : byId.get(id)!.title;
 }
 
-/** `## 4. Projects` for numbered sections, `## 11. Other` for the catch-all. */
+/** `## 4. Projects` for numbered sections, `## 12. Other` for the catch-all. */
 export function sectionHeading(id: SectionId): string {
-  return id === "other" ? `## 11. ${OTHER_SECTION_TITLE}` : `## ${id}. ${sectionTitle(id)}`;
+  return id === "other" ? `## 12. ${OTHER_SECTION_TITLE}` : `## ${id}. ${sectionTitle(id)}`;
 }
 
 /**
  * Work out which section a heading refers to.
- * Leading number first (1..10), then keywords. Returns null when nothing fits.
+ * Leading number first (1..11), then keywords. Returns null when nothing fits.
  */
 export function matchSection(heading: string): SectionId | null {
   const text = heading.trim();
 
   const numbered = text.match(/^(\d{1,2})\s*(?:[.):\-–—]|\s)\s*/);
   if (numbered) {
+    // Files written before v0.4 used "## 11. Other" for the catch-all.
+    if (text.slice(numbered[0].length).trim().toLowerCase() === OTHER_SECTION_TITLE.toLowerCase()) return null;
     const n = Number(numbered[1]);
-    if (n >= 1 && n <= 10) return n as SectionId;
+    if (n >= 1 && n <= 11) return n as SectionId;
   }
 
   return matchSectionByKeyword(text);

@@ -59,3 +59,10 @@ status: waiting for the contractor's quote
 - [stated] [2026-04] Mika's birthday is 12 June.
 - [stated] [2026-09] I take medication for migraines.
 - [inferred] [2026-10] I am comparing pension funds.
+
+## 11. Skills and workflows
+### Weekly studio report
+when: every Friday afternoon, or when I ask for "the weekly"
+- [stated] [2026-08-10] Pull this week's new sign-ups from the Lumen Desk dashboard.
+- [stated] Compare them with last week and note the change in one line.
+- [stated] Draft a five-line summary for Dana in my tone and show it to me before sending. Needs email access.

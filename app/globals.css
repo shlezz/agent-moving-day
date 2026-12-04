@@ -475,11 +475,13 @@
 
 /* Text direction follows each item, but every line starts at the same edge
    as its keep box, so the list stays easy to scan. */
-:root[dir="ltr"] .line-edit {
+:root[dir="ltr"] .line-edit,
+:root[dir="ltr"] .page-start {
   text-align: left;
 }
 
-:root[dir="rtl"] .line-edit {
+:root[dir="rtl"] .line-edit,
+:root[dir="rtl"] .page-start {
   text-align: right;
 }
 

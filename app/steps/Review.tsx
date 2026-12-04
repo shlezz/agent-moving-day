@@ -1,7 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { PROJECTS_SECTION, SECTION_ORDER, type MemoryItem, type Project, type SectionId } from "@/core";
+import {
+  PROJECTS_SECTION,
+  SECTION_ORDER,
+  SKILLS_SECTION,
+  type MemoryItem,
+  type Project,
+  type SectionId,
+  type Skill,
+} from "@/core";
 import { useT } from "../i18n";
 import { isSensitive, useMemory, useStore } from "../store";
 import { ActionBar, StepBody } from "../ui/frame";
@@ -87,6 +95,7 @@ export function Review() {
               key={String(group.section)}
               group={group}
               projects={memory.projects}
+              skills={memory.skills ?? []}
               open={open.has(group.section)}
               onToggle={() => toggle(group.section)}
             />
@@ -119,11 +128,13 @@ function listOf(names: string[]): string {
 function Section({
   group,
   projects,
+  skills,
   open,
   onToggle,
 }: {
   group: Group;
   projects: Project[];
+  skills: Skill[];
   open: boolean;
   onToggle: () => void;
 }) {
@@ -151,8 +162,25 @@ function Section({
       {open ? (
         <div id={id} className="pb-5 ps-[1.875rem]">
           {group.section === "other" ? <p className="mb-2 text-sm text-muted">{t.review.otherHint}</p> : null}
+          {group.section === SKILLS_SECTION ? (
+            <p className="mb-2 max-w-[36rem] text-sm text-muted">{t.review.skillsHint}</p>
+          ) : null}
           {group.section === PROJECTS_SECTION ? (
-            <ProjectLists items={group.items} projects={projects} />
+            <GroupedLists
+              items={group.items}
+              groups={projects.map((p) => ({ name: p.name, note: p.status }))}
+              groupOf={(i) => i.project}
+              noteLabel={t.review.status}
+              looseLabel={t.review.noProject}
+            />
+          ) : group.section === SKILLS_SECTION ? (
+            <GroupedLists
+              items={group.items}
+              groups={skills.map((k) => ({ name: k.name, note: k.when }))}
+              groupOf={(i) => i.skill}
+              noteLabel={t.review.when}
+              looseLabel={t.review.noSkill}
+            />
           ) : (
             <ul className="divide-y divide-line">
               {group.items.map((item) => (
@@ -166,27 +194,45 @@ function Section({
   );
 }
 
-function ProjectLists({ items, projects }: { items: MemoryItem[]; projects: Project[] }) {
-  const t = useT();
-  const names = [...new Set(items.map((i) => i.project ?? ""))];
+interface GroupInfo {
+  name: string;
+  /** The line under the heading: a project's status, a skill's "when". */
+  note?: string;
+}
+
+/** Items under named sub-headings: projects, or skills and workflows. */
+function GroupedLists({
+  items,
+  groups,
+  groupOf,
+  noteLabel,
+  looseLabel,
+}: {
+  items: MemoryItem[];
+  groups: GroupInfo[];
+  groupOf: (item: MemoryItem) => string | undefined;
+  noteLabel: string;
+  looseLabel: string;
+}) {
+  const names = [...new Set(items.map((i) => groupOf(i) ?? ""))];
 
   return (
     <div className="space-y-6">
       {names.map((name) => {
-        const status = projects.find((p) => p.name === name)?.status;
+        const note = groups.find((g) => g.name === name)?.note;
         return (
-          <div key={name || "-"}>
-            <h3 className="pt-2 text-base font-bold" dir="auto">
-              {name || t.review.noProject}
+          <div key={name || "-"} data-group={name}>
+            <h3 className="page-start pt-2 text-base font-bold" dir="auto">
+              {name || looseLabel}
             </h3>
-            {status ? (
+            {note ? (
               <p className="mt-0.5 text-sm text-muted">
-                {t.review.status}: <span dir="auto">{status}</span>
+                {noteLabel}: <span dir="auto">{note}</span>
               </p>
             ) : null}
             <ul className="mt-1 divide-y divide-line">
               {items
-                .filter((i) => (i.project ?? "") === name)
+                .filter((i) => (groupOf(i) ?? "") === name)
                 .map((item) => (
                   <ItemRow key={item.id} item={item} />
                 ))}

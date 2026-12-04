@@ -22,6 +22,13 @@ Categories:
 10. Sensitive: health, finances, and personal details about
     family members (birthdays, employer, medical). The name
     and relationship stay in People; the details go here.
+11. Skills and workflows: custom skills, saved workflows and
+    multi-step procedures I taught you or set up with you.
+    Use "### Skill name", then a line "when: ..." saying when
+    it runs or when I ask for it, with no tags, then the
+    steps, one per line, in enough detail for a different
+    assistant to follow. Name any tool or connection a step
+    needs. Leave out abilities you were built with.
 
 Format, one item per line, never a paragraph:
 - [stated | inferred] [other?] [YYYY-MM-DD or YYYY-MM] content

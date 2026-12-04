@@ -23,24 +23,32 @@ test("one source, one target: the whole move", async ({ page }) => {
   expect(await clipboard(page)).toContain("I'm moving what you know about me to a portable format I own.");
 
   await paste(page, "export-drop", fixture("clean.md"));
-  await expect(page.getByTestId("export-result")).toHaveText("Found 33 items in 10 sections.");
+  await expect(page.getByTestId("export-result")).toHaveText("Found 36 items in 11 sections.");
   await next(page);
 
   // 3. Review
   await onStep(page, "review");
-  // 30 items outside Sensitive; the two "maybe someone else's" start off.
-  await expect(page.getByTestId("review-count")).toHaveText("28 of 30 items will move.");
+  // 33 items outside Sensitive; the two "maybe someone else's" start off.
+  await expect(page.getByTestId("review-count")).toHaveText("31 of 33 items will move.");
 
   const haifa = page.locator('[data-item="A2"]');
   await expect(haifa.getByRole("textbox")).toHaveValue("I live in Haifa.");
   await haifa.getByRole("checkbox").uncheck();
-  await expect(page.getByTestId("review-count")).toHaveText("27 of 30 items will move.");
+  await expect(page.getByTestId("review-count")).toHaveText("30 of 33 items will move.");
   await haifa.getByRole("checkbox").check();
 
   await page.locator('[data-item="A3"]').getByRole("textbox").fill("I work as a design lead.");
 
+  // Skills and workflows: grouped under the skill, with its "when" line.
+  const skills = page.locator('[data-section="11"]');
+  await skills.getByRole("button").first().click();
+  await expect(skills.locator('[data-group="Weekly studio report"]')).toContainText(
+    'When: every Friday afternoon, or when I ask for "the weekly"',
+  );
+  await expect(skills.getByRole("checkbox")).toHaveCount(3);
+
   await page.getByTestId("toggle-guesses").click();
-  await expect(page.getByTestId("review-count")).toHaveText("20 of 30 items will move.");
+  await expect(page.getByTestId("review-count")).toHaveText("23 of 33 items will move.");
   await expect(page.getByTestId("toggle-guesses")).toHaveText("Bring back all guesses");
   await next(page);
 
@@ -56,7 +64,7 @@ test("one source, one target: the whole move", async ({ page }) => {
   await onStep(page, "to");
   await expect(page.locator("[data-continue]")).toBeDisabled();
   await page.getByRole("radio", { name: "Claude", exact: true }).click();
-  await expect(page.getByTestId("file-summary")).toHaveText("21 items in 10 sections.");
+  await expect(page.getByTestId("file-summary")).toHaveText("24 items in 11 sections.");
 
   const download = page.waitForEvent("download");
   await page.getByTestId("download").click();
@@ -68,10 +76,12 @@ test("one source, one target: the whole move", async ({ page }) => {
   expect(text).toContain("- [stated] [2026-04] Mika's birthday is 12 June.");
   expect(text).not.toContain("migraines");
   expect(text).not.toContain("[inferred]");
+  expect(text).toContain('## 11. Skills and workflows\n### Weekly studio report\nwhen: every Friday afternoon');
 
   await page.getByRole("button", { name: "Copy import prompt" }).click();
   const dryRun = await clipboard(page);
   expect(dryRun).toContain("Do not save anything");
+  expect(dryRun).toContain("whether you can carry it out with the tools you");
   expect(dryRun).not.toContain("combines several assistants");
   await next(page);
 

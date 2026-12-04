@@ -20,6 +20,7 @@ details.
 | `renamed-headings.md` | Renamed, unnumbered and unknown headings. |
 | `title-and-notes.md` | A `#` title and free text before section 1. |
 | `code-fence.md` | The whole export inside a code fence, inside a chat reply. |
+| `skills.md` | Skills and workflows written loosely: an unnumbered heading, a bold skill name, `Trigger:` for `when:`, numbered and untagged steps, a Hebrew skill. |
 | `hebrew-mixed.md` | Hebrew and English items, Hebrew headings inside projects. |
 | `noisy-v1.md` | A round-1 style export: about 150 items, a long "Possibly missed" tail, almost everything tagged `stated`. |
 | `pair-a.md`, `pair-b.md` | Two assistants with little overlap: one exact duplicate, one cross-language duplicate, one conflict on home town. |

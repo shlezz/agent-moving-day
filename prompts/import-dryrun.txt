@@ -8,6 +8,9 @@ yet.
 2. For each conflict, show both versions.
 3. List the items under "Rules and boundaries" back to me in
    full, so I can confirm you read them correctly.
-4. Wait for my approval before saving anything.
+4. If there is a "Skills and workflows" section, tell me for
+   each skill whether you can carry it out with the tools you
+   have, and which steps you cannot do.
+5. Wait for my approval before saving anything.
 
 {{overlap_note}}
