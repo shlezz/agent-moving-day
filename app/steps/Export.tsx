@@ -85,9 +85,7 @@ export function Export() {
           </Step>
 
           <Step number={2} title={t.export.step2(source.name)}>
-            {tip || !agent?.verified ? (
-              <p className="max-w-[36rem] text-muted">{tip ?? t.export.untested}</p>
-            ) : null}
+            {tip ? <p className="max-w-[36rem] text-muted">{tip}</p> : null}
             {agent?.url ? (
               <p>
                 <a className="link inline-flex items-center gap-1.5" href={agent.url} target="_blank" rel="noopener noreferrer">

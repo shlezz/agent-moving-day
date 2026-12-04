@@ -68,7 +68,7 @@ comes from [`agents/agents.json`](agents/agents.json).
 | Dot | yes | Dot and ChatGPT keep separate memories. Dot can save the file to the ChatGPT Library. |
 | Instinct | yes | Lives in WhatsApp. Will not send internal files, but creates a new `.md` on request. |
 | ChatGPT | no | Memory is under Settings → Personalization → Memory. |
-| Claude, Gemini, Muse, Grokbot, Hermes, OpenClaw, Codex | no | A plain "not tested yet, read the result with extra care". |
+| Claude, Gemini, Muse, Grokbot, Hermes, OpenClaw, Codex | no | None. |
 | Claude Code | no (prompt), yes (CLI) | Keeps memory as files. See the CLI below. |
 | Other | | You name it yourself. |
 
@@ -189,8 +189,9 @@ needs Pages switched on with "GitHub Actions" as the source.
   and what to answer when nothing is found.
 - **The import prompt** gets one extra paragraph when overlaps were skipped or
   a pair was kept as both, telling the new assistant to ask.
-- **The assistant list** includes untested assistants, clearly labelled, rather
-  than only the two tested ones.
+- **The assistant list** includes assistants the prompt has not been tested
+  on yet, rather than only the two tested ones. `agents.json` records which
+  is which.
 - **Review hides Sensitive items**, which live only on their own screen.
 
 ## License

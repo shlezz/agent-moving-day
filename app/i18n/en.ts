@@ -88,8 +88,6 @@ export const en = {
     copyPrompt: "Copy prompt",
     step2: (name: string) => `Paste it into ${name} and send it`,
     open: (name: string) => `Open ${name}`,
-    untested:
-      "This assistant hasn't been tested yet. The prompt is written to work with any assistant, so read what comes back with extra care.",
     step3: "Bring the reply back",
     dropLabel: "Paste the reply here, or drop the .md file",
     dropActive: "Drop the file",
