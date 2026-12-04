@@ -32,8 +32,6 @@ export const he: Dictionary = {
   },
 
   header: {
-    switchLanguage: "English",
-    switchLanguageLabel: "מעבר לאנגלית",
     toDark: "מעבר לתצוגה כהה",
     toLight: "מעבר לתצוגה בהירה",
   },
@@ -82,7 +80,6 @@ export const he: Dictionary = {
     lead: "בוחרים את העוזר שמכיר אותך. אם יש כמה, בוחרים את כולם.",
     otherLabel: "איך קוראים לו?",
     otherPlaceholder: "שם העוזר",
-    tested: "Dot ו-Instinct נבדקו מקצה לקצה. האחרים מקבלים את אותו פרומפט, אז כדאי לקרוא את מה שחוזר בתשומת לב יתרה.",
   },
 
   export: {

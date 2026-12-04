@@ -25,7 +25,6 @@ export function From() {
           otherName={other?.name ?? ""}
           onOtherName={(name) => other && renameSource(other.key, name)}
         />
-        <p className="mt-10 max-w-[38rem] text-sm text-muted">{t.from.tested}</p>
       </StepBody>
       <ActionBar />
     </>

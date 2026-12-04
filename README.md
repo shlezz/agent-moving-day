@@ -38,8 +38,10 @@ Eight short screens, one thing on each.
   </tr>
 </table>
 
-The interface ships in English and Hebrew, with full right-to-left layout, light
-and dark themes, and works on a phone.
+Memory items can be in Hebrew, English or a mix: each line keeps its own text
+direction and nothing is normalised. The interface is in English, with light
+and dark themes, and works on a phone. A Hebrew, right-to-left version of the
+interface lives at `/he/`.
 
 ## Honest limits
 
@@ -181,7 +183,8 @@ needs Pages switched on with "GitHub Actions" as the source.
 
 - **Next.js instead of Vite.** Same result (a static site, no server), built
   with the App Router and `output: "export"`.
-- **Hebrew is a route**, `/he/`, rendered at build time, instead of a runtime switch.
+- **The Hebrew interface is a route**, `/he/`, rendered at build time. There is
+  no language switch in the header.
 - **The reconcile prompt** gained two lines: what each input line looks like,
   and what to answer when nothing is found.
 - **The import prompt** gets one extra paragraph when overlaps were skipped or

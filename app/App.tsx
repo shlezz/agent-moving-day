@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { AppProvider, useLang, useT, type Lang } from "./i18n";
+import { AppProvider, useT, type Lang } from "./i18n";
 import type { AppContent } from "./lib/content";
 import { fromHash, nearestEnterable, stepsFor, toHash } from "./lib/flow";
 import { PREFS_KEY, useHydrated, useStore, type StepId } from "./store";
@@ -128,7 +127,6 @@ function Progress({ at, total, name }: { at: number; total: number; name: string
 
 function Header() {
   const t = useT();
-  const lang = useLang();
   const { theme, toggle } = useTheme();
 
   return (
@@ -137,16 +135,6 @@ function Header() {
         {t.common.appName}
       </p>
       <div className="flex items-center gap-1">
-        <Link
-          href={lang === "en" ? "/he/" : "/"}
-          prefetch={false}
-          hrefLang={lang === "en" ? "he" : "en"}
-          lang={lang === "en" ? "he" : "en"}
-          title={t.header.switchLanguageLabel}
-          className="link inline-flex min-h-11 items-center px-2 text-base text-muted no-underline hover:text-ink"
-        >
-          {t.header.switchLanguage}
-        </Link>
         <button
           type="button"
           onClick={toggle}

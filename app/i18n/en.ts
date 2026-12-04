@@ -31,8 +31,6 @@ export const en = {
   },
 
   header: {
-    switchLanguage: "עברית",
-    switchLanguageLabel: "Switch to Hebrew",
     toDark: "Switch to dark theme",
     toLight: "Switch to light theme",
   },
@@ -81,7 +79,6 @@ export const en = {
     lead: "Pick the assistant that knows you. If you use several, pick them all.",
     otherLabel: "What is it called?",
     otherPlaceholder: "Assistant name",
-    tested: "Dot and Instinct are tested end to end. The others get the same prompt, so read what comes back with extra care.",
   },
 
   export: {

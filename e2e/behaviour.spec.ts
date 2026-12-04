@@ -126,7 +126,7 @@ test("a custom assistant name is used throughout", async ({ page }) => {
   await expect(page.locator('[data-item="A1"]')).toContainText("Pebble");
 });
 
-test("Hebrew: right-to-left, translated, same flow", async ({ page }) => {
+test("Hebrew interface at /he/: right-to-left, translated, same flow", async ({ page }) => {
   await open(page, "/he/");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("html")).toHaveAttribute("lang", "he");
@@ -138,9 +138,9 @@ test("Hebrew: right-to-left, translated, same flow", async ({ page }) => {
   // The prompt itself stays in English, left to right.
   await expect(page.locator(".prompt").first()).toHaveAttribute("dir", "ltr");
 
-  // Switching language keeps the move in progress.
+  // The same move is there when the English address is opened.
   await page.waitForTimeout(300);
-  await page.getByRole("link", { name: "English" }).click();
+  await open(page, "/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await onStep(page, "export");
   await expect(page.getByTestId("export-result")).toHaveText("Found 33 items in 10 sections.");
