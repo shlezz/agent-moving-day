@@ -1,0 +1,8 @@
+Some lines in your export did not follow the format, so I
+could not read them. Here they are:
+
+{{unparsed_lines}}
+
+Rewrite only these, one item per line, as:
+- [stated | inferred] [other?] [YYYY-MM-DD or YYYY-MM] content
+Put each under its category heading. Reply in one code block.

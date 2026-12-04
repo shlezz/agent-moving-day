@@ -1,0 +1,4 @@
+The file combines several assistants and I have not sorted
+out every overlap. If two items in it say the same thing,
+count them once. If two items disagree, show me both and ask
+which is right.

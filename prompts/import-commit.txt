@@ -1,0 +1,10 @@
+Approved. Save the new items to your memory.
+- For conflicts, use the version from the file unless I told
+  you otherwise above.
+- Treat "inferred" items as likely but unconfirmed.
+- Treat "Rules and boundaries" as instructions from me that
+  apply from now on.
+- Items under "Open commitments" are a snapshot from
+  {{export_date}}: ask me before acting on any of them.
+When you are done, tell me in two lines what you saved and
+what you could not save.

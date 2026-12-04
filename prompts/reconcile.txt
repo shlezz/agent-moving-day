@@ -1,0 +1,14 @@
+Below are memory items about me from {{n}} different
+assistants. Each line is: ID | category | item. The letter
+in the ID tells you which assistant it came from. Find pairs
+that are duplicates (same fact) or conflicts (cannot both be
+true). Items in different languages can still be duplicates.
+
+Reply only with lines in this exact form, nothing else:
+DUPLICATE <id> <id>
+CONFLICT <id> <id> | <six words or fewer on what differs>
+
+If you find none, reply "none".
+Do not resolve anything. Do not save anything.
+
+{{items_with_ids}}

@@ -1,0 +1,212 @@
+# Portable memory file, format v0.3
+
+A single Markdown file that holds what an AI assistant knows about a person.
+
+- An assistant writes `memory-export.md` when asked with the [export prompt](prompts/export.v3.txt).
+- Agent Moving Day writes `my-memory.md` after the person has reviewed it.
+
+Both use the same format. It is plain Markdown: readable without any tool, and
+usable by any assistant that can read a file or a pasted message.
+
+This is a file format, not a protocol. The reference implementation is in
+[`core/`](core): `parse.ts` reads it, `serialize.ts` writes it.
+
+## 1. Header
+
+The file starts with three lines.
+
+```
+Agent name: <name>
+Export date: YYYY-MM-DD
+Not covered: <one line>
+```
+
+| Field | Meaning |
+|---|---|
+| `Agent name` | The assistant that produced the file. A merged file uses `merged (A, B)`. |
+| `Export date` | The day the export was made. |
+| `Not covered` | One line on what the assistant could not or did not include. |
+
+## 2. Sections
+
+Ten sections, always in this order, each a second-level heading.
+
+```
+## 1. Profile
+## 2. Interests and personal preferences
+## 3. Communication preferences
+## 4. Projects
+## 5. People
+## 6. Tools and accounts I use
+## 7. Routines and standing responsibilities
+## 8. Open commitments
+## 9. Rules and boundaries
+## 10. Sensitive
+```
+
+An empty section contains the single word `none`.
+
+### What goes where
+
+- **People** holds a person's name and their relationship to the user. Personal
+  details about them (birthday, employer, medical) go in **Sensitive**.
+- **Sensitive** holds health, finances, and personal details about family
+  members.
+- Sections 1 to 6, 9 and 10 hold **durable** items only: things likely to still
+  be true or useful three months from now.
+- Sections 7 and 8 hold **everything currently active**, durable or not.
+- Never, in any section: passwords, API keys, payment details, ID numbers.
+
+### Projects
+
+Section 4 uses a third-level heading per project, then a status line, then the
+project's items.
+
+```
+### Project name
+status: free text, no tags
+- [stated] [2026-11-24] key fact
+```
+
+## 3. Items
+
+One item per line. Never a paragraph.
+
+```
+- [stated | inferred] [other?] [YYYY-MM-DD or YYYY-MM] content
+```
+
+| Part | Required | Meaning |
+|---|---|---|
+| `[stated]` | one of the two | The user said it as a fact about themselves. |
+| `[inferred]` | one of the two | The assistant concluded it. Anything the user only asked about is `inferred`, or left out. |
+| `[other?]` | optional | The item may belong to someone else in the household. |
+| `[date]` | optional | When the item was learned. In section 8 it means "last known true". |
+| content | yes | Written in the first person ("I prefer..."), in the language the user originally used. |
+
+Examples:
+
+```
+- [stated] [2026-03-14] I live in Haifa.
+- [inferred] [other?] [2026-09] I follow Formula 1.
+- [stated] אני צמחונית.
+```
+
+## 4. A complete example
+
+```
+Agent name: Juniper
+Export date: 2026-11-30
+Not covered: anything said before March 2026
+
+## 1. Profile
+- [stated] [2026-03-14] I live in Haifa.
+- [inferred] I am most productive in the morning.
+
+## 2. Interests and personal preferences
+- [stated] [2026-04-02] I am vegetarian.
+
+## 3. Communication preferences
+- [stated] I prefer short answers with the conclusion first.
+
+## 4. Projects
+### Lumen Desk
+status: private beta, launching in spring
+- [stated] [2026-11-24] The beta has 40 studios signed up.
+
+## 5. People
+- [stated] Yoav is my partner.
+
+## 6. Tools and accounts I use
+- [stated] Figma
+
+## 7. Routines and standing responsibilities
+- [stated] Remind me to water the plants on Thursdays.
+
+## 8. Open commitments
+- [stated] [2026-11-28] Send Dana the pricing page draft.
+
+## 9. Rules and boundaries
+- [stated] Never book anything without asking me first.
+
+## 10. Sensitive
+- [stated] [2026-04] Mika's birthday is 12 June.
+```
+
+A longer one is in [`core/__fixtures__/clean.md`](core/__fixtures__/clean.md).
+
+## 5. Parser tolerance
+
+Writers should follow sections 1 to 3 exactly. Readers should be forgiving:
+every deviation below appeared in a real export, and a conforming reader
+accepts all of them without complaint. Each has a fixture in
+[`core/__fixtures__`](core/__fixtures__).
+
+| Deviation | What a reader does | Fixture |
+|---|---|---|
+| Header written as bullets (`- Agent name: X`), with or without bold | Read it as the header. | `header-bullets.md` |
+| Tags in any order: `[inferred] [2026-11] [other?]` | Accept any order. | `tag-order.md` |
+| Partial dates (`2026-11`), ranges (`2026-12-02–03`), no date | Keep the date exactly as written. | `dates.md` |
+| A `status:` line that carries tags | Strip the tags. | `status-tags.md` |
+| A People entry written as a paragraph with several tags in one line | Split at each tag into separate items. A leading name label is repeated on each. | `people-paragraph.md` |
+| Items with no tag | Keep them, marked `untagged`. | `untagged.md` |
+| Stray lines such as `Health: none` inside a section | Ignore. | `stray-lines.md` |
+| An item after a blank line, under the wrong section | Keep it where it is. | `blank-line.md` |
+| Unknown or renamed headings | Match by leading number first, then by keyword. Anything unmatched goes to an extra "Other" section. Nothing is dropped. | `renamed-headings.md` |
+| A first-level title (`# Memory export`) and free text before section 1 | Skip. | `title-and-notes.md` |
+| Hebrew, English and mixed lines | Do not normalise the text. | `hebrew-mixed.md` |
+| Content wrapped in a code fence, inside a chat reply | Unwrap. | `code-fence.md` |
+
+The reference parser also accepts: sections at any heading level (with deeper
+headings for projects), headings written in bold or as plain numbered lines,
+tags written after the content, indented continuation lines, block quotes,
+checkbox bullets, and Windows line endings.
+
+**Anything a reader cannot place is counted and reported to the person.** It is
+never silently dropped.
+
+## 6. Merged files
+
+When several exports are combined:
+
+- The header reads `Agent name: merged (A, B)`.
+- Items with the same normalised text in the same section are folded into one.
+  `stated` wins over `inferred`, then the newer date wins.
+- Nothing else is merged automatically. Duplicates across languages, and
+  conflicts, need a person to decide.
+- Items that could not be placed are written under `## 11. Other`.
+
+## 7. Data model
+
+```ts
+type Tag = 'stated' | 'inferred' | 'untagged';
+type SectionId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 'other';
+
+interface MemoryItem {
+  id: string;            // assigned by the reader, stable within a session
+  section: SectionId;
+  project?: string;      // for section 4
+  tag: Tag;
+  maybeOther: boolean;   // [other?]
+  date?: string;         // as written
+  text: string;
+  source: string;        // agent name
+  alsoFrom?: string[];   // other agents that reported the same item
+  keep: boolean;         // review state
+}
+
+interface MemoryExport {
+  agent: string;
+  exportDate?: string;
+  notCovered?: string;
+  projects: { name: string; status?: string }[];
+  items: MemoryItem[];
+  unparsed: string[];    // lines that could not be placed
+}
+```
+
+## 8. Versioning
+
+The version is the number in this document's title. A change that makes
+existing files unreadable bumps it. The export prompt carries its own version
+in its file name (`export.v3.txt`) and may change more often than the format.

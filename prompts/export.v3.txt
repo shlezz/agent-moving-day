@@ -1,0 +1,46 @@
+I'm moving what you know about me to a portable format I own.
+Go through your memory of me one category at a time.
+
+Include only durable items: things likely to still be true or
+useful three months from now. Leave out one-off questions.
+This rule does not apply to categories 7 and 8: list
+everything that is currently open or active there.
+
+Categories:
+1. Profile
+2. Interests and personal preferences (hobbies, food, taste)
+3. Communication preferences
+4. Projects (use "### Project name", then a line
+   "status: ..." with no tags, then up to 8 key facts.
+   No asset-level specs.)
+5. People (one line per person: name, relationship to me.
+   Further facts about them go on separate lines.)
+6. Tools and accounts I use (names only)
+7. Routines and standing responsibilities you handle for me
+8. Open commitments (each with the date it was last true)
+9. Rules and boundaries
+10. Sensitive: health, finances, and personal details about
+    family members (birthdays, employer, medical). The name
+    and relationship stay in People; the details go here.
+
+Format, one item per line, never a paragraph:
+- [stated | inferred] [other?] [YYYY-MM-DD or YYYY-MM] content
+
+Tags:
+- stated = I said it as a fact about myself.
+- inferred = you concluded it from what I did or asked.
+- If I only asked about something, it is inferred, or left out.
+- [other?] is optional: add it only if the item may belong to
+  someone else in my household.
+- The date is optional: omit it if unknown.
+
+Rules:
+- Write every item in the first person, as me ("I prefer...").
+- Keep each item in the language I originally used.
+- No passwords, API keys, payment details or ID numbers.
+- If a category is empty, write "none".
+- Start the file with three lines: "Agent name:",
+  "Export date:", "Not covered:".
+
+Save this as memory-export.md and give me the file.
+If you cannot save files, reply with it in one code block.

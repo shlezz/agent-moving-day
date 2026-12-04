@@ -1,0 +1,13 @@
+Attached is a memory file about me, in a standard format,
+that I prepared from other assistants. Do not save anything
+yet.
+
+1. Read it and tell me, section by section: how many items
+   are new to you, how many you already know, and which ones
+   conflict with something you already know.
+2. For each conflict, show both versions.
+3. List the items under "Rules and boundaries" back to me in
+   full, so I can confirm you read them correctly.
+4. Wait for my approval before saving anything.
+
+{{overlap_note}}

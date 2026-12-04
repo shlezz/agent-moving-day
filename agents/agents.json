@@ -1,0 +1,46 @@
+[
+  {
+    "id": "dot",
+    "name": "Dot",
+    "verified": true,
+    "tip": {
+      "en": "Dot and ChatGPT keep two separate memories. Run the prompt in Dot, and consider a second run in regular ChatGPT. Dot can save the file to your ChatGPT Library.",
+      "he": "ל-Dot ול-ChatGPT יש שני זיכרונות נפרדים. מריצים את הפרומפט ב-Dot, וכדאי לשקול הרצה נוספת ב-ChatGPT הרגיל. Dot יכול לשמור את הקובץ בספרייה של ChatGPT."
+    }
+  },
+  {
+    "id": "instinct",
+    "name": "Instinct",
+    "verified": true,
+    "tip": {
+      "en": "Instinct lives in WhatsApp. It will not send its internal files, but it will create a new .md file when you ask.",
+      "he": "Instinct חי בוואטסאפ. הוא לא ישלח את הקבצים הפנימיים שלו, אבל ייצור קובץ ‎.md‎ חדש כשמבקשים."
+    }
+  },
+  {
+    "id": "chatgpt",
+    "name": "ChatGPT",
+    "url": "https://chatgpt.com",
+    "verified": false,
+    "tip": {
+      "en": "ChatGPT's memory is under Settings → Personalization → Memory. If you also use Dot, it keeps its own separate memory, so run the prompt there too.",
+      "he": "הזיכרון של ChatGPT נמצא תחת Settings → Personalization → Memory. אם יש לך גם Dot, יש לו זיכרון נפרד משלו, אז כדאי להריץ את הפרומפט גם שם."
+    }
+  },
+  { "id": "claude", "name": "Claude", "url": "https://claude.ai", "verified": false },
+  { "id": "gemini", "name": "Gemini", "url": "https://gemini.google.com", "verified": false },
+  { "id": "muse", "name": "Muse", "verified": false },
+  { "id": "grokbot", "name": "Grokbot", "verified": false },
+  { "id": "hermes", "name": "Hermes", "verified": false },
+  { "id": "openclaw", "name": "OpenClaw", "verified": false },
+  {
+    "id": "claude-code",
+    "name": "Claude Code",
+    "verified": false,
+    "tip": {
+      "en": "Claude Code keeps its memory as files on your machine. The prompt works here too. For an exact copy, the repository has a small command-line tool that reads those files directly.",
+      "he": "Claude Code שומר את הזיכרון שלו כקבצים במחשב שלך. הפרומפט עובד גם כאן. להעתקה מדויקת יש במאגר הקוד כלי שורת פקודה קטן שקורא את הקבצים ישירות."
+    }
+  },
+  { "id": "codex", "name": "Codex", "verified": false }
+]

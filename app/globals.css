@@ -1,26 +1,651 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Agent Moving Day: design tokens.
+ *
+ * Label paper, marker ink, one highlighter. The yellow is the only accent
+ * and it means one thing: "this moves". It fills the primary button, the
+ * keep boxes that are switched on, and the mark that sweeps across a count
+ * or a confirmation.
+ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  --paper: #f1f3f5;
+  --surface: #ffffff;
+  --ink: #142033;
+  --muted: #566376;
+  --line: #d2d8df;
+  --line-strong: #9aa5b3;
+  --mark: #ffd84d;
+  --mark-deep: #f6c61e;
+  --on-mark: #142033;
+  --wash: rgb(20 32 51 / 0.05);
+  --backdrop: rgb(20 32 51 / 0.45);
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    --paper: #0f1622;
+    --surface: #172132;
+    --ink: #e9edf3;
+    --muted: #9ba8ba;
+    --line: #2b374b;
+    --line-strong: #56647a;
+    --mark: #ffd84d;
+    --mark-deep: #ffe37a;
+    --on-mark: #142033;
+    --wash: rgb(233 237 243 / 0.07);
+    --backdrop: rgb(5 9 16 / 0.7);
+    color-scheme: dark;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+:root[data-theme="dark"] {
+  --paper: #0f1622;
+  --surface: #172132;
+  --ink: #e9edf3;
+  --muted: #9ba8ba;
+  --line: #2b374b;
+  --line-strong: #56647a;
+  --mark: #ffd84d;
+  --mark-deep: #ffe37a;
+  --on-mark: #142033;
+  --wash: rgb(233 237 243 / 0.07);
+  --backdrop: rgb(5 9 16 / 0.7);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-mark: var(--mark);
+  --color-mark-deep: var(--mark-deep);
+  --color-on-mark: var(--on-mark);
+  --color-wash: var(--wash);
+
+  --font-serif: var(--font-frank), "Frank Ruhl Libre", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-assistant), "Assistant", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Type scale, ratio 1.2 from an 18px base. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-block: 5rem 8rem;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: var(--text-base);
+    line-height: 1.5;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--mark);
+    color: var(--on-mark);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  [role="button"],
+  summary,
+  label {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  textarea {
+    resize: none;
+  }
+
+  /* Hide the page for a moment while a saved move is being restored, so the
+     Start screen does not flash first. The attribute is set by an inline
+     script in <head> and removed by the app once it has read IndexedDB. */
+  html[data-resuming] #flow {
+    visibility: hidden;
+  }
+}
+
+/* Component classes sit in the components layer so a utility class on the
+   same element can still override them. */
+@layer components {
+/* ---------------------------------------------------------------- display */
+
+.display {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.08;
+}
+
+:lang(he) .display {
+  letter-spacing: 0;
+  line-height: 1.16;
+}
+
+.hero {
+  font-size: clamp(2.5rem, 1.4rem + 5.4vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+:lang(he) .hero {
+  line-height: 1.12;
+  letter-spacing: 0;
+}
+
+.title {
+  font-size: clamp(2rem, 1.5rem + 2.2vw, 2.75rem);
+}
+
+/* The words of a memory item are the user's own. They are set in the serif
+   so they read as theirs, apart from the app's voice in the sans. */
+.item-text {
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------ highlighter */
+
+.mark {
+  --edge: 0.35em;
+  display: inline;
+  padding: 0.08em 0.5em;
+  margin-inline: -0.5em;
+  color: var(--on-mark);
+  background-image: linear-gradient(
+    100deg,
+    transparent var(--edge),
+    var(--mark) var(--edge),
+    var(--mark) calc(100% - var(--edge)),
+    transparent calc(100% - var(--edge))
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: left center;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+[dir="rtl"] .mark {
+  background-position: right center;
+}
+
+/* For short marks that never wrap. One solid box, so mixed-direction text
+   (a number inside Hebrew) cannot split the highlight in two. */
+.mark-solid {
+  display: inline-block;
+}
+
+.mark-sweep {
+  animation: sweep 480ms var(--ease-out-quart) both;
+}
+
+@keyframes sweep {
+  from {
+    background-size: 0% 100%;
+    color: inherit;
+  }
+  60% {
+    color: var(--on-mark);
+  }
+  to {
+    background-size: 100% 100%;
+    color: var(--on-mark);
+  }
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0.7rem 1.5rem;
+  border: 1.5px solid transparent;
+  border-radius: 0.625rem;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 80ms ease;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--mark);
+  color: var(--on-mark);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--mark-deep);
+}
+
+.btn-primary:focus-visible {
+  outline-offset: 3px;
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.btn-quiet:hover:not(:disabled) {
+  background: var(--wash);
+}
+
+.btn:disabled {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--line);
+  border-style: dashed;
+}
+
+.link {
+  display: inline;
+  /* Vertical padding on an inline box widens the tap area without moving
+     the text or the lines around it. */
+  padding: 0.4rem 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 140ms ease;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ------------------------------------------------------------------ chips */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.15rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+  touch-action: manipulation;
+}
+
+.chip:hover {
+  border-color: var(--ink);
+}
+
+.chip[aria-pressed="true"],
+.chip[aria-checked="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+/* --------------------------------------------------------------- keep box */
+
+.keep {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.5rem;
+}
+
+.keep input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.keep span {
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: transparent;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.keep input:hover + span {
+  border-color: var(--ink);
+}
+
+.keep input:checked + span {
+  background: var(--mark);
+  border-color: var(--mark);
+  color: var(--on-mark);
+}
+
+.keep input:focus-visible + span {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ----------------------------------------------------------------- badges */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.3rem;
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* A guess is drawn with a broken outline: it is not settled. */
+.badge-guess {
+  border-style: dashed;
+}
+
+.badge-plain {
+  border-color: transparent;
+  padding-inline: 0;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.badge-other {
+  border-style: dotted;
+  border-width: 1.5px;
+}
+
+/* ----------------------------------------------------------------- fields */
+
+.field {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: 1.4;
+}
+
+.field::placeholder {
+  color: var(--muted);
+}
+
+.field:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-color: var(--ink);
+}
+
+/* A memory line you can type into. Looks like text until you touch it. */
+.line-edit {
+  display: block;
+  width: 100%;
+  padding: 0.15rem 0.4rem;
+  margin-inline: -0.4rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: inherit;
+  field-sizing: content;
+  overflow: hidden;
+}
+
+/* Text direction follows each item, but every line starts at the same edge
+   as its keep box, so the list stays easy to scan. */
+:root[dir="ltr"] .line-edit {
+  text-align: left;
+}
+
+:root[dir="rtl"] .line-edit {
+  text-align: right;
+}
+
+.line-edit:hover {
+  background: var(--wash);
+}
+
+.line-edit:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  background: var(--surface);
+}
+
+.is-off .line-edit {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+}
+
+.is-off .line-edit:focus-visible {
+  text-decoration: none;
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ drops */
+
+.dropzone {
+  position: relative;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 0.875rem;
+  background: var(--surface);
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.dropzone:focus-within {
+  border-color: var(--ink);
+  border-style: solid;
+}
+
+.dropzone[data-dragging="true"] {
+  border-color: var(--ink);
+  border-style: solid;
+  background: color-mix(in srgb, var(--mark) 22%, var(--surface));
+}
+
+.dropzone textarea {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+}
+
+.dropzone textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* ----------------------------------------------------------------- prompt */
+
+.prompt {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.prompt pre {
+  margin: 0;
+  padding: 1rem 1.125rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+  tab-size: 2;
+}
+
+.prompt[data-collapsed="true"] pre {
+  max-height: calc(1.65em * 6 + 1rem);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+
+/* ----------------------------------------------------------------- dialog */
+
+dialog.sheet {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  overflow-y: auto;
+}
+
+dialog.sheet::backdrop {
+  background: var(--backdrop);
+}
+
+dialog.sheet[open] {
+  animation: rise 180ms var(--ease-out-quart);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ------------------------------------------------------------- transitions */
+
+.step-enter {
+  animation: step-in 220ms var(--ease-out-quart);
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.chevron {
+  transition: transform 160ms ease;
+}
+
+[aria-expanded="true"] > .chevron {
+  transform: rotate(90deg);
+}
+
+[dir="rtl"] .chevron {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] [aria-expanded="true"] > .chevron {
+  transform: scaleX(-1) rotate(90deg);
+}
+
+[dir="rtl"] .flip-rtl {
+  transform: scaleX(-1);
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }

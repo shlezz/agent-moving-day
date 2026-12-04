@@ -1,0 +1,8 @@
+Here are the pairs I found:
+
+DUPLICATE A4 B4
+CONFLICT A2 B2 | home city differs
+- DUPLICATE `A3` `B3`
+CONFLICT A99 B1 | unknown id
+DUPLICATE B1
+This line is chatter and should be ignored.
