@@ -39,7 +39,9 @@ Eight short screens, one thing on each.
 </table>
 
 Memory items can be in Hebrew, English or a mix: each line keeps its own text
-direction and nothing is normalised. The interface is in English, with light
+direction and nothing is normalised. A step indicator under the header names every step and shows where you are;
+a finished step can be clicked to go back to it, and "Start over" is always at
+the top. The interface is in English, with light
 and dark themes, and works on a phone. A Hebrew, right-to-left version of the
 interface lives at `/he/`.
 
@@ -100,6 +102,9 @@ comes from [`agents/agents.json`](agents/agents.json).
 | Claude, Gemini, Muse, Grokbot, Hermes, OpenClaw, Codex | no | None. |
 | Claude Code | no (prompt), yes (CLI) | Keeps memory as files. See the CLI below. |
 | Other | | You name it yourself. |
+
+The round badges beside each name are two-letter monograms, not the
+products' logos, which are trademarks of their owners.
 
 `verified` is only set to `true` after the export prompt has been run against
 that assistant for real. Notes are written from observed behaviour, never guessed.

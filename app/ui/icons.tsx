@@ -66,6 +66,13 @@ export const SunIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const RestartIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4.500 12a7.500 7.500 0 1 0 2.400-5.500" />
+    <path d="M4.500 4.500v4h4" />
+  </Icon>
+);
+
 export const MoonIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500Z" />

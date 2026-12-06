@@ -112,6 +112,51 @@ test("the browser Back button moves through the flow", async ({ page }) => {
   await onStep(page, "from");
 });
 
+test("the step indicator names the step and goes back to finished ones", async ({ page, isMobile }) => {
+  await toExport(page);
+  const stepper = page.getByTestId("stepper");
+  await expect(stepper).toContainText("Export");
+  if (isMobile) {
+    await expect(stepper).toContainText("Step 2 of 6");
+    return;
+  }
+  await expect(stepper.locator('[aria-current="step"]')).toHaveText("2Export");
+  await expect(stepper.locator('[data-step-state="todo"]')).toHaveCount(4);
+  // A finished step is a button. A step still ahead is not.
+  await expect(stepper.getByRole("button", { name: "Review" })).toHaveCount(0);
+  await stepper.getByRole("button", { name: "Where from" }).click();
+  await onStep(page, "from");
+  await expect(stepper.locator('[aria-current="step"]')).toHaveText("1Where from");
+});
+
+test("Start over at the top asks first, then clears the move", async ({ page }) => {
+  await open(page);
+  // Nothing to start over from on the first screen.
+  await expect(page.getByTestId("start-over-top")).toHaveCount(0);
+  await expect(page.getByTestId("stepper")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Start moving day" }).click();
+  await page.getByRole("button", { name: "Dot", exact: true }).click();
+  await next(page);
+  await paste(page, "export-drop", fixture("clean.md"));
+  await next(page);
+  await onStep(page, "review");
+
+  await page.getByTestId("start-over-top").click();
+  await expect(page.getByRole("dialog")).toContainText("Start over?");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await onStep(page, "review");
+
+  await page.getByTestId("start-over-top").click();
+  await page.getByTestId("confirm-restart").click();
+  await onStep(page, "start");
+
+  // The old move is gone: nothing is selected any more.
+  await page.getByRole("button", { name: "Start moving day" }).click();
+  await expect(page.getByRole("button", { name: "Dot", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("[data-continue]")).toBeDisabled();
+});
+
 test("a custom assistant name is used throughout", async ({ page }) => {
   await open(page);
   await page.getByRole("button", { name: "Start moving day" }).click();

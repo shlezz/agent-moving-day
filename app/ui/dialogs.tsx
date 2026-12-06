@@ -40,28 +40,38 @@ function Sheet({
   );
 }
 
-export function DeleteDialog({
+/** A question with one consequence: a title, what will happen, and two ways out. */
+export function ConfirmDialog({
   open,
   onClose,
   onConfirm,
+  id,
+  title,
+  body,
+  confirmLabel,
 }: {
   open: boolean;
   onClose: () => void;
   onConfirm: () => void;
+  /** Used for the heading id and the confirm button's test id. */
+  id: string;
+  title: string;
+  body: string;
+  confirmLabel: string;
 }) {
   const t = useT();
   return (
-    <Sheet open={open} onClose={onClose} labelledBy="delete-title">
-      <h2 id="delete-title" className="display text-[1.75rem]">
-        {t.deleteDialog.title}
+    <Sheet open={open} onClose={onClose} labelledBy={`${id}-title`}>
+      <h2 id={`${id}-title`} className="display text-[1.75rem]">
+        {title}
       </h2>
-      <p className="mt-3 text-muted">{t.deleteDialog.body}</p>
+      <p className="mt-3 text-muted">{body}</p>
       <div className="mt-7 flex flex-wrap-reverse items-center justify-end gap-x-6 gap-y-3">
         <button type="button" className="link min-h-11 text-muted" onClick={onClose} autoFocus>
           {t.common.cancel}
         </button>
-        <button type="button" className="btn btn-quiet" data-testid="confirm-delete" onClick={onConfirm}>
-          {t.deleteDialog.confirm}
+        <button type="button" className="btn btn-quiet" data-testid={`confirm-${id}`} onClick={onConfirm}>
+          {confirmLabel}
         </button>
       </div>
     </Sheet>

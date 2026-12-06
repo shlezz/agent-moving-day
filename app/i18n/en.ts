@@ -31,6 +31,7 @@ export const en = {
   },
 
   header: {
+    startOver: "Start over",
     toDark: "Switch to dark theme",
     toLight: "Switch to light theme",
   },
@@ -52,7 +53,7 @@ export const en = {
     finish: "Finish",
   },
 
-  progress: (step: number, total: number, name: string) => `Step ${step} of ${total}: ${name}`,
+  stepOf: (step: number, total: number) => `Step ${step} of ${total}`,
 
   sections: {
     1: "Profile",
@@ -229,6 +230,12 @@ export const en = {
     limits:
       "Your new assistant decides how much it actually stores. The final prompt asks it to report what it could not save.",
     startOver: "Start over",
+  },
+
+  restartDialog: {
+    title: "Start over?",
+    body: "This clears the exports you pasted and every choice you made, and takes you back to the first screen. Files you already downloaded are not touched.",
+    confirm: "Start over",
   },
 
   deleteDialog: {

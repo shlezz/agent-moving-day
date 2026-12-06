@@ -13,9 +13,10 @@ import { Review } from "./steps/Review";
 import { Sensitive } from "./steps/Sensitive";
 import { Start } from "./steps/Start";
 import { To } from "./steps/To";
-import { DeleteDialog, LimitsDialog } from "./ui/dialogs";
+import { ConfirmDialog, LimitsDialog } from "./ui/dialogs";
+import { Stepper } from "./ui/stepper";
 import { markNavigated } from "./ui/frame";
-import { MoonIcon, SunIcon } from "./ui/icons";
+import { MoonIcon, RestartIcon, SunIcon } from "./ui/icons";
 
 export function App({ lang, content }: { lang: Lang; content: AppContent }) {
   return (
@@ -32,8 +33,10 @@ function Shell() {
   const exportIndex = useStore((s) => s.exportIndex);
   const sources = useStore((s) => s.sources);
   const wipe = useStore((s) => s.wipe);
+  const startOver = useStore((s) => s.startOver);
 
   const [deleting, setDeleting] = useState(false);
+  const [restarting, setRestarting] = useState(false);
   const [limits, setLimits] = useState(false);
   // The "Deleted" confirmation holds the (empty) source list it was shown for,
   // so it disappears by itself as soon as a new move begins.
@@ -63,8 +66,9 @@ function Shell() {
         {t.common.skipToContent}
       </a>
 
-      <Progress at={at} total={steps.length} name={t.steps[step]} />
-      <Header />
+      <Progress at={at} total={steps.length} />
+      <Header onStartOver={step === "start" ? undefined : () => setRestarting(true)} />
+      <Stepper />
 
       <main id="flow" className="flex flex-1 flex-col" data-step={step} data-ready={hydrated}>
         {step === "start" ? <Start /> : null}
@@ -97,26 +101,41 @@ function Shell() {
         </div>
       </footer>
 
-      <DeleteDialog open={deleting} onClose={() => setDeleting(false)} onConfirm={confirmDelete} />
+      <ConfirmDialog
+        id="delete"
+        open={deleting}
+        onClose={() => setDeleting(false)}
+        onConfirm={confirmDelete}
+        title={t.deleteDialog.title}
+        body={t.deleteDialog.body}
+        confirmLabel={t.deleteDialog.confirm}
+      />
+      <ConfirmDialog
+        id="restart"
+        open={restarting}
+        onClose={() => setRestarting(false)}
+        onConfirm={() => {
+          markNavigated();
+          startOver();
+          setRestarting(false);
+        }}
+        title={t.restartDialog.title}
+        body={t.restartDialog.body}
+        confirmLabel={t.restartDialog.confirm}
+      />
       <LimitsDialog open={limits} onClose={() => setLimits(false)} />
     </>
   );
 }
 
-/** The thin line at the very top. It fills as the move goes on. */
-function Progress({ at, total, name }: { at: number; total: number; name: string }) {
-  const t = useT();
+/**
+ * The thin line at the very top. It fills as the move goes on. Decorative:
+ * the stepper below the header says the same thing in words.
+ */
+function Progress({ at, total }: { at: number; total: number }) {
   const fraction = total > 1 ? at / (total - 1) : 0;
   return (
-    <div
-      role="progressbar"
-      aria-label={t.common.progress}
-      aria-valuemin={1}
-      aria-valuemax={total}
-      aria-valuenow={at + 1}
-      aria-valuetext={t.progress(at + 1, total, name)}
-      className="no-print sticky top-0 z-20 h-1 w-full bg-line"
-    >
+    <div className="no-print sticky top-0 z-20 h-1 w-full bg-line" aria-hidden="true">
       <div
         className="h-full rounded-e-full bg-accent transition-[width] duration-300 ease-out"
         style={{ width: `${fraction * 100}%` }}
@@ -125,16 +144,32 @@ function Progress({ at, total, name }: { at: number; total: number; name: string
   );
 }
 
-function Header() {
+function Header({ onStartOver }: { onStartOver?: () => void }) {
   const t = useT();
   const { theme, toggle } = useTheme();
 
   return (
     <header className="no-print mx-auto flex w-full max-w-[110rem] items-center justify-between gap-4 px-5 py-3 sm:px-8 lg:px-[clamp(2rem,6vw,7rem)]">
-      <p className="display text-[1.3125rem] tracking-normal" translate="no">
+      <p className="display whitespace-nowrap text-[1.1875rem] tracking-normal sm:text-[1.3125rem]" translate="no">
         {t.common.appName}
       </p>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-2">
+        {onStartOver ? (
+          <button
+            type="button"
+            onClick={onStartOver}
+            data-testid="start-over-top"
+            aria-label={t.header.startOver}
+            title={t.header.startOver}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-base font-semibold text-muted hover:bg-wash hover:text-ink sm:px-3.5"
+          >
+            <RestartIcon size={18} />
+            {/* On a phone the icon stands alone; its name is on the button itself. */}
+            <span className="hidden whitespace-nowrap sm:inline" aria-hidden="true">
+              {t.header.startOver}
+            </span>
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={toggle}

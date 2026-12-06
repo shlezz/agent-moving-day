@@ -32,6 +32,7 @@ export const he: Dictionary = {
   },
 
   header: {
+    startOver: "להתחיל מחדש",
     toDark: "מעבר לתצוגה כהה",
     toLight: "מעבר לתצוגה בהירה",
   },
@@ -53,7 +54,7 @@ export const he: Dictionary = {
     finish: "סיום",
   },
 
-  progress: (step, total, name) => `שלב ${step} מתוך ${total}: ${name}`,
+  stepOf: (step, total) => `שלב ${step} מתוך ${total}`,
 
   sections: {
     1: "פרופיל",
@@ -224,6 +225,12 @@ export const he: Dictionary = {
     keepSafe: "כדאי לשמור את my-memory.md במקום בטוח. הוא שלך, והוא עובד עם כל עוזר.",
     limits: "העוזר החדש מחליט כמה הוא שומר בפועל. הפרומפט הסופי מבקש ממנו לדווח מה הוא לא הצליח לשמור.",
     startOver: "להתחיל מחדש",
+  },
+
+  restartDialog: {
+    title: "להתחיל מחדש?",
+    body: "הפעולה מנקה את הייצואים שהודבקו ואת כל הבחירות שנעשו, ומחזירה למסך הראשון. קבצים שכבר ירדו למחשב לא מושפעים.",
+    confirm: "להתחיל מחדש",
   },
 
   deleteDialog: {
