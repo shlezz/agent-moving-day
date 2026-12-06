@@ -1,17 +1,28 @@
-import { Assistant, Frank_Ruhl_Libre, IBM_Plex_Mono } from "next/font/google";
+import { Assistant, Frank_Ruhl_Libre, Fraunces, IBM_Plex_Mono } from "next/font/google";
 
 /**
  * Fonts are downloaded at build time and served from this site. The running
  * app makes no request to any font service.
  *
- * Frank Ruhl Libre: headings and the user's own memory lines, Latin and Hebrew.
+ * Fraunces: headings and the user's own memory lines. Its soft axis is
+ *   turned up, for the warm storybook feel of the illustration.
+ * Frank Ruhl Libre: the same roles in Hebrew, which Fraunces does not cover.
  * Assistant: the app's own voice, Latin and Hebrew.
  * IBM Plex Mono: prompts.
  */
+export const fraunces = Fraunces({
+  subsets: ["latin"],
+  axes: ["SOFT", "WONK", "opsz"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
 export const frank = Frank_Ruhl_Libre({
-  subsets: ["latin", "hebrew"],
+  subsets: ["hebrew"],
   variable: "--font-frank",
   display: "swap",
+  // Only Hebrew text uses it. Load it when some appears.
+  preload: false,
 });
 
 export const assistant = Assistant({
@@ -29,4 +40,4 @@ export const plexMono = IBM_Plex_Mono({
   preload: false,
 });
 
-export const fontVariables = `${frank.variable} ${assistant.variable} ${plexMono.variable}`;
+export const fontVariables = `${fraunces.variable} ${frank.variable} ${assistant.variable} ${plexMono.variable}`;

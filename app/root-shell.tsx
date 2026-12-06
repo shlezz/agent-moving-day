@@ -52,7 +52,7 @@ export function buildMetadata(lang: Lang): Metadata {
       locale: lang === "he" ? "he_IL" : "en_US",
       // A share image needs an absolute address, so it is only added once
       // the site knows where it lives.
-      ...(SITE_URL ? { images: [{ url: `${BASE_PATH}/og.png`, width: 1200, height: 630, alt: en.start.title }] } : {}),
+      ...(SITE_URL ? { images: [{ url: `${BASE_PATH}/og.jpg`, width: 1200, height: 630, alt: en.start.title }] } : {}),
     },
     twitter: {
       card: SITE_URL ? "summary_large_image" : "summary",
@@ -69,8 +69,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f1f3f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1622" },
+    { media: "(prefers-color-scheme: light)", color: "#fff0d9" },
+    { media: "(prefers-color-scheme: dark)", color: "#2a211b" },
   ],
 };
 

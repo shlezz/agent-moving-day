@@ -10,6 +10,8 @@ const [base = "http://localhost:4173", outDir = "docs/screens"] = args.filter((a
 const he = flags.has("--he");
 const dark = flags.has("--dark");
 const mobile = flags.has("--mobile");
+// Paper grain off: for images that have to stay small, such as the README's.
+const noGrain = flags.has("--no-grain");
 const suffix = `${he ? "-he" : ""}${dark ? "-dark" : ""}${mobile ? "-mobile" : ""}`;
 
 mkdirSync(outDir, { recursive: true });
@@ -48,6 +50,7 @@ const next = () => page.locator("[data-continue]").click();
 
 await page.goto(base + (he ? "/he/" : "/"));
 await page.waitForSelector('#flow[data-ready="true"]');
+if (noGrain) await page.addStyleTag({ content: "body::before{display:none!important}" });
 await shot("start");
 
 await page.locator("#flow [data-primary]").click();

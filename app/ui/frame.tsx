@@ -168,7 +168,7 @@ export function Step({
 }) {
   return (
     <li className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[3rem_minmax(0,1fr)]">
-      <span className="display text-[1.75rem] leading-[1.15] text-muted tabular-nums" aria-hidden="true">
+      <span className="display text-[1.875rem] leading-[1.1] text-accent tabular-nums" aria-hidden="true">
         {number}
       </span>
       <div>

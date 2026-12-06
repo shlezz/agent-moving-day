@@ -1,6 +1,7 @@
 "use client";
 
 import { useLang, useT } from "../i18n";
+import { asset } from "../lib/asset";
 import { useOutput } from "../lib/use-output";
 import { useStore } from "../store";
 import { PromptCopy } from "../ui/copy";
@@ -34,7 +35,24 @@ export function Finish({ onDelete }: { onDelete: () => void }) {
         />
 
         {finished ? (
-          <section className="step-enter mt-14 border-t border-line pt-10" data-testid="done" aria-live="polite">
+          <section
+            className="step-enter mt-14 grid gap-x-10 gap-y-8 border-t border-line pt-10 sm:grid-cols-[minmax(0,1fr)_11rem]"
+            data-testid="done"
+            aria-live="polite"
+          >
+            {/* The nomad, moved in. Decorative. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="arch w-32 sm:order-2 sm:w-full"
+              src={asset("/art/nomad.webp")}
+              width={640}
+              height={809}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+              draggable={false}
+            />
+            <div className="sm:order-1">
             <h2 className="display text-[2.25rem]">
               <span className="mark mark-sweep">{t.finish.doneTitle}</span>
             </h2>
@@ -63,6 +81,7 @@ export function Finish({ onDelete }: { onDelete: () => void }) {
                 {t.footer.deleteAll}
               </button>
             </p>
+            </div>
           </section>
         ) : null}
       </StepBody>

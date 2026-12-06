@@ -77,7 +77,7 @@ export function LimitsDialog({ open, onClose }: { open: boolean; onClose: () => 
       </h2>
       <ul className="mt-5 space-y-3">
         {t.limitsDialog.items.map((item) => (
-          <li key={item} className="border-s-2 border-line-strong ps-4">
+          <li key={item} className="border-s-[3px] border-olive ps-4">
             {item}
           </li>
         ))}

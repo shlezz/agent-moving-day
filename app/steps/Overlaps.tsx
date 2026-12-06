@@ -212,7 +212,7 @@ function Card({
     const state = decision === undefined ? null : decision === "both" || decision === which ? "kept" : "dropped";
     return (
       <div
-        className={`rounded-2xl border bg-surface p-5 ${state === "dropped" ? "is-off border-line" : "border-line-strong"}`}
+        className={`panel p-5 sm:p-6 ${state === "dropped" ? "is-off" : ""}`}
         data-side={which}
       >
         <ItemText item={item} label={t.review.edited} />

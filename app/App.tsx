@@ -78,7 +78,7 @@ function Shell() {
       </main>
 
       <footer className="no-print border-t border-line">
-        <div className="mx-auto flex w-full max-w-[60rem] flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-5 text-sm text-muted sm:px-8">
+        <div className="mx-auto flex w-full max-w-[110rem] flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-5 text-sm text-muted sm:px-8 lg:px-[clamp(2rem,6vw,7rem)]">
           <p role="status">
             {deleted ? (
               <span className="mark mark-sweep">{t.deleteDialog.done}</span>
@@ -115,10 +115,10 @@ function Progress({ at, total, name }: { at: number; total: number; name: string
       aria-valuemax={total}
       aria-valuenow={at + 1}
       aria-valuetext={t.progress(at + 1, total, name)}
-      className="no-print sticky top-0 z-20 h-[3px] w-full bg-line"
+      className="no-print sticky top-0 z-20 h-1 w-full bg-line"
     >
       <div
-        className="h-full origin-[inline-start] bg-ink transition-[width] duration-300 ease-out"
+        className="h-full rounded-e-full bg-accent transition-[width] duration-300 ease-out"
         style={{ width: `${fraction * 100}%` }}
       />
     </div>
@@ -130,8 +130,8 @@ function Header() {
   const { theme, toggle } = useTheme();
 
   return (
-    <header className="no-print mx-auto flex w-full max-w-[60rem] items-center justify-between gap-4 px-5 pt-4 sm:px-8 sm:pt-5">
-      <p className="display text-[1.1875rem] tracking-normal" translate="no">
+    <header className="no-print mx-auto flex w-full max-w-[110rem] items-center justify-between gap-4 px-5 py-3 sm:px-8 lg:px-[clamp(2rem,6vw,7rem)]">
+      <p className="display text-[1.3125rem] tracking-normal" translate="no">
         {t.common.appName}
       </p>
       <div className="flex items-center gap-1">

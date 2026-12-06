@@ -51,6 +51,26 @@ interface lives at `/he/`.
 | Sensitive details, only the ones you switch on. | Connectors, integrations and the assistant's built-in abilities. |
 | Skills and workflows you taught it, as step-by-step instructions with a "when" line. | A working copy of a skill. The new assistant follows the instructions with its own tools. |
 
+## Design
+
+The look is "Desert Futurism": a warm retro-futurist storybook style, with an
+earthy palette, soft shapes, a hint of paper grain and one nomad who is moving
+house.
+
+| Colour | Hex | Used for |
+|---|---|---|
+| Warm Ivory | `#FFF0D9` | The page. |
+| Desert Sand | `#EBC99B` | Lines and quiet fills. |
+| Golden Ochre | `#E9A34D` | The one accent, meaning "this moves": the main button, items switched on, counts. |
+| Burnt Terracotta | `#C66B2B` | Progress, step numbers, link underlines. |
+| Muted Olive | `#9B8C48` | Small supporting details. |
+| Warm Charcoal | `#493B30` | Text. |
+
+Headings and your own memory lines are set in Fraunces, the app's voice in
+Assistant. The illustration's source is in [`design/`](design);
+`node scripts/art.mjs` rebuilds the web versions in `public/art/`. The dark
+theme is the same palette after sunset.
+
 ## Honest limits
 
 - This is a one-time move, not a live sync.

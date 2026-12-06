@@ -127,7 +127,7 @@ export function Export() {
                 ) : null}
 
                 {summary.unparsed > 0 ? (
-                  <div className="space-y-3 border-s-2 border-line-strong ps-4">
+                  <div className="space-y-3 border-s-[3px] border-olive ps-4">
                     <p>
                       {t.export.unparsed(summary.unparsed)}{" "}
                       <button

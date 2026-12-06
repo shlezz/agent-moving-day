@@ -12,9 +12,9 @@ const browser = await chromium.launch();
 const og = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, colorScheme: "light" });
 await og.goto(base);
 await og.waitForSelector('#flow[data-ready="true"]');
-await og.addStyleTag({ content: "footer,[role=progressbar],header a,header button{display:none!important} #flow>div{padding-bottom:6vh!important}" });
+await og.addStyleTag({ content: "footer,[role=progressbar],header button,body::before{display:none!important}" });
 await og.waitForTimeout(400);
-await og.screenshot({ path: "public/og.png" });
+await og.screenshot({ path: "public/og.jpg", type: "jpeg", quality: 88 });
 
 // 180 x 180 touch icon from the SVG.
 const icon = await browser.newPage({ viewport: { width: 180, height: 180 }, deviceScaleFactor: 1 });
@@ -23,4 +23,4 @@ await icon.setContent(`<body style="margin:0">${svg.replace("<svg ", '<svg width
 await icon.screenshot({ path: "app/apple-icon.png" });
 
 await browser.close();
-console.log("wrote public/og.png and app/apple-icon.png");
+console.log("wrote public/og.jpg and app/apple-icon.png");

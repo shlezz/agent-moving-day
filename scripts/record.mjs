@@ -49,6 +49,9 @@ const overlapReply = "DUPLICATE A5 B4\nCONFLICT A2 B2 | home city differs\n";
 // Start
 await page.goto(base);
 await page.waitForSelector('#flow[data-ready="true"]');
+// Film grain makes every pixel of every frame different, which a GIF cannot
+// compress. The recording is made without it.
+await page.addStyleTag({ content: "body::before{display:none!important}" });
 await pause(2200);
 await page.locator("#flow [data-primary]").click();
 await pause(800);

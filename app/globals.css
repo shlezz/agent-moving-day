@@ -1,58 +1,94 @@
 @import "tailwindcss";
 
 /*
- * Agent Moving Day: design tokens.
+ * Agent Moving Day: "Desert Futurism".
  *
- * Label paper, marker ink, one highlighter. The yellow is the only accent
- * and it means one thing: "this moves". It fills the primary button, the
- * keep boxes that are switched on, and the mark that sweeps across a count
- * or a confirmation.
+ * Warm retro-futurist storybook: an earthy desert palette, soft geometric
+ * shapes, a hint of paper grain, and one nomad who is moving house.
+ *
+ *   Warm Ivory        #FFF0D9   the page
+ *   Desert Sand       #EBC99B   lines and quiet fills
+ *   Golden Ochre      #E9A34D   the one accent: "this moves"
+ *   Burnt Terracotta  #C66B2B   progress, numerals, underlines
+ *   Muted Olive       #9B8C48   small supporting details
+ *   Warm Charcoal     #493B30   ink
+ *
+ * Ochre fills the primary button, the keep boxes that are switched on, and
+ * the soft mark behind a count or a confirmation. Terracotta and olive are
+ * never used for small text: they do not carry enough contrast on ivory.
  */
 
 :root {
-  --paper: #f1f3f5;
-  --surface: #ffffff;
-  --ink: #142033;
-  --muted: #566376;
-  --line: #d2d8df;
-  --line-strong: #9aa5b3;
-  --mark: #ffd84d;
-  --mark-deep: #f6c61e;
-  --on-mark: #142033;
-  --wash: rgb(20 32 51 / 0.05);
-  --backdrop: rgb(20 32 51 / 0.45);
+  --paper: #fff0d9;
+  --surface: #fff9ee;
+  --ink: #493b30;
+  --muted: #6e5947;
+  --line: #ebc99b;
+  --line-strong: #9e7a4e;
+  --mark: #e9a34d;
+  --mark-deep: #f0b263;
+  --on-mark: #3d3027;
+  --accent: #c66b2b;
+  --olive: #9b8c48;
+  --wash: rgb(73 59 48 / 0.06);
+  --backdrop: rgb(73 59 48 / 0.5);
+
+  /* The illustration's own sky colour. The Start screen sits on it so the
+     picture has no visible edge. */
+  --hero-sky: #fdddb8;
+  --hero-top: var(--paper);
+  --hero-inset: 0px;
+  --hero-radius: 0px;
+
+  --grain-opacity: 0.5;
+  --grain-blend: multiply;
   color-scheme: light;
 }
 
+/* Desert night. The same palette after sunset. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0f1622;
-    --surface: #172132;
-    --ink: #e9edf3;
-    --muted: #9ba8ba;
-    --line: #2b374b;
-    --line-strong: #56647a;
-    --mark: #ffd84d;
-    --mark-deep: #ffe37a;
-    --on-mark: #142033;
-    --wash: rgb(233 237 243 / 0.07);
-    --backdrop: rgb(5 9 16 / 0.7);
+    --paper: #2a211b;
+    --surface: #372c24;
+    --ink: #fff0d9;
+    --muted: #c9b08f;
+    --line: #54443a;
+    --line-strong: #8f775c;
+    --mark: #e9a34d;
+    --mark-deep: #f0b263;
+    --on-mark: #3d3027;
+    --accent: #e08a4a;
+    --olive: #b3a45e;
+    --wash: rgb(255 240 217 / 0.07);
+    --backdrop: rgb(20 14 10 / 0.72);
+    --hero-top: var(--hero-sky);
+    --hero-inset: clamp(0.75rem, 2vw, 1.5rem);
+    --hero-radius: 2rem;
+    --grain-opacity: 0.35;
+    --grain-blend: soft-light;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --paper: #0f1622;
-  --surface: #172132;
-  --ink: #e9edf3;
-  --muted: #9ba8ba;
-  --line: #2b374b;
-  --line-strong: #56647a;
-  --mark: #ffd84d;
-  --mark-deep: #ffe37a;
-  --on-mark: #142033;
-  --wash: rgb(233 237 243 / 0.07);
-  --backdrop: rgb(5 9 16 / 0.7);
+  --paper: #2a211b;
+  --surface: #372c24;
+  --ink: #fff0d9;
+  --muted: #c9b08f;
+  --line: #54443a;
+  --line-strong: #8f775c;
+  --mark: #e9a34d;
+  --mark-deep: #f0b263;
+  --on-mark: #3d3027;
+  --accent: #e08a4a;
+  --olive: #b3a45e;
+  --wash: rgb(255 240 217 / 0.07);
+  --backdrop: rgb(20 14 10 / 0.72);
+  --hero-top: var(--hero-sky);
+  --hero-inset: clamp(0.75rem, 2vw, 1.5rem);
+  --hero-radius: 2rem;
+  --grain-opacity: 0.35;
+  --grain-blend: soft-light;
   color-scheme: dark;
 }
 
@@ -66,9 +102,13 @@
   --color-mark: var(--mark);
   --color-mark-deep: var(--mark-deep);
   --color-on-mark: var(--on-mark);
+  --color-accent: var(--accent);
+  --color-olive: var(--olive);
   --color-wash: var(--wash);
 
-  --font-serif: var(--font-frank), "Frank Ruhl Libre", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  /* Fraunces for headings and the user's own memory lines. Frank Ruhl Libre
+     steps in for Hebrew, which Fraunces does not cover. */
+  --font-serif: var(--font-fraunces), var(--font-frank), "Iowan Old Style", Georgia, "Times New Roman", serif;
   --font-sans: var(--font-assistant), "Assistant", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
@@ -105,6 +145,20 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* A light paper grain over everything. It is drawn by the browser from a
+     tiny inline SVG, so nothing is downloaded for it. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: var(--grain-blend);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .31 0 0 0 0 .2 0 0 0 .5 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 240px 240px;
+  }
+
   ::selection {
     background: var(--mark);
     color: var(--on-mark);
@@ -113,7 +167,7 @@
   :focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
   h1,
@@ -156,54 +210,156 @@
 
 .display {
   font-family: var(--font-serif);
-  font-weight: 500;
-  letter-spacing: -0.012em;
+  font-weight: 560;
+  font-variation-settings:
+    "SOFT" 100,
+    "WONK" 0;
+  font-optical-sizing: auto;
+  letter-spacing: -0.018em;
   line-height: 1.08;
 }
 
 :lang(he) .display {
+  font-weight: 500;
   letter-spacing: 0;
   line-height: 1.16;
 }
 
-.hero {
-  font-size: clamp(2.5rem, 1.4rem + 5.4vw, 4.75rem);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-}
-
-:lang(he) .hero {
-  line-height: 1.12;
-  letter-spacing: 0;
-}
-
 .title {
-  font-size: clamp(2rem, 1.5rem + 2.2vw, 2.75rem);
+  font-size: clamp(2.125rem, 1.6rem + 2.3vw, 2.875rem);
 }
 
 /* The words of a memory item are the user's own. They are set in the serif
    so they read as theirs, apart from the app's voice in the sans. */
 .item-text {
   font-family: var(--font-serif);
+  font-variation-settings:
+    "SOFT" 60,
+    "WONK" 0;
   font-size: 1.1875rem;
   line-height: 1.5;
 }
 
-/* ------------------------------------------------------------ highlighter */
+/* ------------------------------------------------------------------- hero */
 
+/* The Start screen. The picture is painted on its own sky colour, so the
+   band takes that colour and the picture melts into it. In the dark theme
+   the band becomes a lit window instead, with rounded corners. */
+.hero-band {
+  --ink: #493b30;
+  --muted: #6e5947;
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  margin: 0 var(--hero-inset) var(--hero-inset);
+  border-radius: var(--hero-radius);
+  overflow: hidden;
+  color: var(--ink);
+  background: linear-gradient(to bottom, var(--hero-top) 0, var(--hero-sky) 9rem);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  padding: clamp(2rem, 7vh, 4.5rem) 1.25rem 0;
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 1.3rem + 5.6vw, 3.75rem);
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+}
+
+:lang(he) .hero-title {
+  line-height: 1.14;
+  letter-spacing: 0;
+}
+
+.hero-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.18;
+  margin-top: 1.5rem;
+  object-fit: cover;
+  object-position: 92% 100%;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%);
+}
+
+[dir="rtl"] .hero-art {
+  transform: scaleX(-1);
+}
+
+@media (min-width: 40rem) {
+  .hero-copy {
+    padding-inline: 2rem;
+  }
+}
+
+/* Wide screens: the picture fills the band from the far edge, and the words
+   sit in the open sky it leaves on the near side. */
+@media (min-width: 64rem) {
+  .hero-band {
+    min-height: min(50vw, 55rem);
+    justify-content: center;
+  }
+
+  /* The words stop before the picture's first shapes, which begin at about
+     44% of its width. */
+  .hero-copy {
+    --hero-pad: clamp(2rem, 6vw, 7rem);
+    width: calc(42vw - var(--hero-pad));
+    max-width: 36rem;
+    padding: 2rem 0 3rem;
+    padding-inline-start: var(--hero-pad);
+    /* On very wide screens, line up with the header above. */
+    margin-inline-start: max(0px, calc((100vw - 110rem) / 2));
+    box-sizing: content-box;
+  }
+
+  .hero-title {
+    font-size: clamp(2.375rem, 4vw, 4.25rem);
+  }
+
+  .hero-art {
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: 0;
+    width: min(100%, 110rem);
+    height: auto;
+    aspect-ratio: 2;
+    margin: 0;
+    object-fit: contain;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%), linear-gradient(to right, transparent, #000 12%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, transparent, #000 9%), linear-gradient(to right, transparent, #000 12%);
+    mask-composite: intersect;
+  }
+}
+
+/* The nomad in an arch, on the finish screen. */
+.arch {
+  display: block;
+  width: 100%;
+  aspect-ratio: 640 / 809;
+  border-radius: 999px 999px 1.5rem 1.5rem;
+  object-fit: cover;
+  background: var(--hero-sky);
+  user-select: none;
+}
+
+/* ------------------------------------------------------------------- mark */
+
+/* A soft ochre pill behind a count or a confirmation. */
 .mark {
-  --edge: 0.35em;
   display: inline;
-  padding: 0.08em 0.5em;
-  margin-inline: -0.5em;
+  padding: 0.1em 0.6em 0.14em;
+  margin-inline: -0.6em;
+  border-radius: 999px;
   color: var(--on-mark);
-  background-image: linear-gradient(
-    100deg,
-    transparent var(--edge),
-    var(--mark) var(--edge),
-    var(--mark) calc(100% - var(--edge)),
-    transparent calc(100% - var(--edge))
-  );
+  background-image: linear-gradient(var(--mark), var(--mark));
   background-repeat: no-repeat;
   background-size: 100% 100%;
   background-position: left center;
@@ -222,7 +378,7 @@
 }
 
 .mark-sweep {
-  animation: sweep 480ms var(--ease-out-quart) both;
+  animation: sweep 520ms var(--ease-out-quart) both;
 }
 
 @keyframes sweep {
@@ -247,9 +403,9 @@
   justify-content: center;
   gap: 0.6rem;
   min-height: 3.25rem;
-  padding: 0.7rem 1.5rem;
+  padding: 0.7rem 1.75rem;
   border: 1.5px solid transparent;
-  border-radius: 0.625rem;
+  border-radius: 999px;
   font-size: var(--text-base);
   font-weight: 700;
   line-height: 1.2;
@@ -276,10 +432,6 @@
   background: var(--mark-deep);
 }
 
-.btn-primary:focus-visible {
-  outline-offset: 3px;
-}
-
 .btn-quiet {
   background: transparent;
   color: var(--ink);
@@ -293,7 +445,7 @@
 .btn:disabled {
   background: transparent;
   color: var(--muted);
-  border-color: var(--line);
+  border-color: var(--line-strong);
   border-style: dashed;
 }
 
@@ -308,9 +460,9 @@
   font: inherit;
   text-align: start;
   text-decoration: underline;
-  text-decoration-color: var(--line-strong);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.24em;
   transition: text-decoration-color 140ms ease;
 }
 
@@ -325,10 +477,10 @@
   align-items: center;
   gap: 0.5rem;
   min-height: 3rem;
-  padding: 0.5rem 1.15rem;
+  padding: 0.5rem 1.2rem;
   border: 1.5px solid var(--line-strong);
   border-radius: 999px;
-  background: transparent;
+  background: var(--surface);
   color: var(--ink);
   font-size: var(--text-base);
   font-weight: 600;
@@ -376,10 +528,10 @@
 .keep span {
   display: grid;
   place-items: center;
-  width: 1.625rem;
-  height: 1.625rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border: 1.5px solid var(--line-strong);
-  border-radius: 0.4rem;
+  border-radius: 999px;
   background: var(--surface);
   color: transparent;
   transition:
@@ -408,9 +560,9 @@
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.1rem 0.5rem;
+  padding: 0.1rem 0.6rem;
   border: 1px solid var(--line-strong);
-  border-radius: 0.3rem;
+  border-radius: 999px;
   color: var(--ink);
   font-size: var(--text-xs);
   font-weight: 600;
@@ -440,9 +592,9 @@
 .field {
   width: 100%;
   min-height: 3.25rem;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 1.1rem;
   border: 1.5px solid var(--line-strong);
-  border-radius: 0.625rem;
+  border-radius: 1rem;
   background: var(--surface);
   color: var(--ink);
   font-size: var(--text-base);
@@ -463,10 +615,10 @@
 .line-edit {
   display: block;
   width: 100%;
-  padding: 0.15rem 0.4rem;
-  margin-inline: -0.4rem;
+  padding: 0.15rem 0.5rem;
+  margin-inline: -0.5rem;
   border: 0;
-  border-radius: 0.35rem;
+  border-radius: 0.6rem;
   background: transparent;
   color: inherit;
   field-sizing: content;
@@ -506,12 +658,19 @@
   color: var(--ink);
 }
 
+/* A soft panel: an overlap card, a preview. */
+.panel {
+  border: 1.5px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--surface);
+}
+
 /* ------------------------------------------------------------------ drops */
 
 .dropzone {
   position: relative;
   border: 1.5px dashed var(--line-strong);
-  border-radius: 0.875rem;
+  border-radius: 1.5rem;
   background: var(--surface);
   transition:
     border-color 140ms ease,
@@ -526,13 +685,14 @@
 .dropzone[data-dragging="true"] {
   border-color: var(--ink);
   border-style: solid;
-  background: color-mix(in srgb, var(--mark) 22%, var(--surface));
+  background: color-mix(in srgb, var(--mark) 26%, var(--surface));
 }
 
 .dropzone textarea {
   display: block;
   width: 100%;
   border: 0;
+  border-radius: inherit;
   background: transparent;
   color: var(--ink);
   outline: none;
@@ -547,15 +707,15 @@
 
 .prompt {
   position: relative;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border: 1.5px solid var(--line);
+  border-radius: 1.25rem;
   background: var(--surface);
   overflow: hidden;
 }
 
 .prompt pre {
   margin: 0;
-  padding: 1rem 1.125rem;
+  padding: 1.1rem 1.25rem;
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   line-height: 1.65;
@@ -566,7 +726,7 @@
 }
 
 .prompt[data-collapsed="true"] pre {
-  max-height: calc(1.65em * 6 + 1rem);
+  max-height: calc(1.65em * 6 + 1.1rem);
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
   mask-image: linear-gradient(to bottom, #000 45%, transparent);
@@ -578,10 +738,10 @@ dialog.sheet {
   width: min(32rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   margin: auto;
-  padding: 1.75rem;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--surface);
+  padding: 2rem;
+  border: 1.5px solid var(--line);
+  border-radius: 1.75rem;
+  background: var(--paper);
   color: var(--ink);
   overflow-y: auto;
 }
@@ -649,5 +809,9 @@ dialog.sheet[open] {
 @media print {
   .no-print {
     display: none !important;
+  }
+
+  body::before {
+    display: none;
   }
 }
