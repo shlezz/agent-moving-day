@@ -1,5 +1,28 @@
 # Agent Moving Day: project plan
 
+> **This is the original project plan, kept for history.** It is the brief the
+> first version was built from. The project has moved on since, so where this
+> file and the code disagree, the code, [SPEC.md](../SPEC.md) and the
+> [README](../README.md) are right.
+>
+> Where the build departed from this plan:
+>
+> - **Next.js instead of Vite.** Same result: a static site, no server.
+> - **Skills and workflows** are a new eleventh section (format v0.4, export
+>   prompt v4). The plan moved memory only.
+> - **An illustration and a step indicator.** The plan asked for no
+>   illustrations and only a thin progress line. The design is now "Desert
+>   Futurism", with a named stepper and a Start over button in the header.
+> - **Hebrew is a route**, `/he/`, built ahead of time, with no language
+>   switch in the header.
+> - **The reconcile prompt** gained two lines: what each input line looks
+>   like, and what to answer when nothing is found.
+> - **The import prompt** gets one extra paragraph when overlaps were skipped
+>   or a pair was kept as both, and asks which skills can be carried out.
+> - **The assistant list** includes assistants the prompt has not been tested
+>   on yet. `agents/agents.json` records which is which.
+> - **Review hides Sensitive items**, which live only on their own screen.
+
 Name: **Agent Moving Day**. Repo and package: `agent-moving-day`.
 Portable memory for AI assistants: move what one assistant knows about you to the next one.
 

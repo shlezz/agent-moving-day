@@ -1,0 +1,46 @@
+name: I tried it with an assistant
+description: Tell us how the move went with a particular assistant, good or bad.
+labels: [assistant]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports like this decide which assistants get marked as tested, and what note the app shows for each. Please describe behaviour, not content: **no real memory items.**
+  - type: input
+    id: assistant
+    attributes:
+      label: Assistant
+      placeholder: Name, and where you use it (app, web, messaging)
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: How you used it
+      options:
+        - Moving from it (export)
+        - Moving to it (import)
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: export
+    attributes:
+      label: Export
+      description: Did it follow the format? Did it save a file or reply in a code block? Roughly how many items, and how many lines could not be read?
+  - type: textarea
+    id: import
+    attributes:
+      label: Import
+      description: Did it wait for approval before saving? Did it report what it could not save? Did skills come across as usable instructions?
+  - type: textarea
+    id: tip
+    attributes:
+      label: A one-line note other people should see for this assistant
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This report describes behaviour only and contains no real memory items.
+          required: true

@@ -1,57 +1,311 @@
-# Agent Moving Day
+<p align="center">
+  <a href="https://shlezz.github.io/agent-moving-day/">
+    <img src="docs/screens/start.webp" alt="Agent Moving Day: Moving to a new AI assistant? Take what it knows about you." width="100%" />
+  </a>
+</p>
 
-Portable memory for AI assistants: move what one assistant knows about you to the next one.
+<h1 align="center">Agent Moving Day</h1>
 
-**Use it:** https://shlezz.github.io/agent-moving-day/
+<p align="center">
+  Portable memory for AI assistants.<br />
+  Move what one assistant knows about you to the next one.
+</p>
 
-![A 30-second walk through the whole move](docs/demo.gif)
+<p align="center">
+  <a href="https://shlezz.github.io/agent-moving-day/"><b>Open the app</b></a>
+  &nbsp;·&nbsp;
+  <a href="SPEC.md">The file format</a>
+  &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-Personal assistants get better the longer you use them, because they learn you.
-That knowledge lives on the vendor's side, so switching assistants means
-starting from zero. Agent Moving Day is a small web app that walks you through
-the move: copy a prompt, paste it into your current assistant, paste the result
-back, review what came out, and get a ready-made file and prompt for the new
-one.
+<p align="center">
+  <a href="https://github.com/shlezz/agent-moving-day/actions/workflows/ci.yml"><img src="https://github.com/shlezz/agent-moving-day/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-493B30" alt="MIT license" /></a>
+  <img src="https://img.shields.io/badge/runs-in%20your%20browser-E9A34D" alt="Runs in your browser" />
+  <img src="https://img.shields.io/badge/uploads-nothing-9B8C48" alt="Uploads nothing" />
+</p>
 
-Everything runs in your browser. Nothing is uploaded anywhere.
+---
 
-## How it works
+Personal assistants get better the longer you use them, because they learn
+you. That knowledge lives on the vendor's side, so switching assistants means
+starting from zero. Memory is the lock-in.
 
-Eight short screens, one thing on each.
+Agent Moving Day is a small web app that walks you through the move. You copy
+a prompt into your current assistant, paste its answer back, review every line,
+and leave with a file and a prompt for the new one. It takes about five
+minutes.
 
-| | Screen | What happens |
-|---|---|---|
-| 0 | Start | One sentence, one button. |
-| 1 | Where from? | Pick the assistant that knows you. Pick several if you use several. |
-| 2 | Export | Copy the export prompt, run it in the old assistant, paste the reply or drop the `.md` file. The app says in plain words what it found. |
-| 3 | Review | Every item is one row. Edit it, or switch it off. Guesses are labelled as guesses. |
-| 4 | Sensitive | Health, money and family details. Everything starts switched off. |
-| 5 | Sort out overlaps | Only with more than one source. An assistant finds duplicates and conflicts, you decide each one on a card. |
-| 6 | Where to? | Download `my-memory.md` and copy the import prompt. The new assistant says what it would save before saving anything. |
-| 7 | Confirm and finish | Copy the final prompt. Done. |
+**Everything runs in your browser. Nothing is uploaded anywhere.**
+
+![A short walk through the whole move](docs/demo.gif)
+
+## Contents
+
+- [The move, step by step](#the-move-step-by-step)
+- [What moves, and what does not](#what-moves-and-what-does-not)
+- [Honest limits](#honest-limits)
+- [Privacy](#privacy)
+- [Assistants](#assistants)
+- [The format](#the-format)
+- [The prompts](#the-prompts)
+- [For developers](#for-developers)
+- [Design](#design)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License and credits](#license-and-credits)
+
+## The move, step by step
+
+Eight short screens, one thing on each. A step indicator under the header
+shows where you are, a finished step can be clicked to go back to it, and
+"Start over" is always at the top.
 
 <table>
   <tr>
-    <td><img src="docs/screens/start.png" alt="The start screen" /></td>
-    <td><img src="docs/screens/review.png" alt="The review screen" /></td>
-    <td><img src="docs/screens/overlaps.png" alt="An overlap card" /></td>
+    <td width="50%" valign="top">
+      <img src="docs/screens/where-from.webp" alt="The Where from screen" /><br />
+      <b>1. Where from?</b><br />
+      Pick the assistant that knows you. If you use several, pick them all.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screens/export.webp" alt="The Export screen" /><br />
+      <b>2. Export</b><br />
+      Copy the export prompt, run it in the old assistant, then paste its reply or drop the <code>.md</code> file. The app says in plain words what it found.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="docs/screens/review.webp" alt="The Review screen" /><br />
+      <b>3. Review</b><br />
+      Every item is one row. Edit it, or switch it off. Guesses are labelled as guesses, and anything that may be someone else's starts off.
+    </td>
+    <td valign="top">
+      <img src="docs/screens/skills.webp" alt="Skills and workflows in Review" /><br />
+      <b>Skills and workflows</b><br />
+      Procedures you taught the assistant come across as steps, grouped under each skill with a line saying when it is used.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="docs/screens/sensitive.webp" alt="The Sensitive screen" /><br />
+      <b>4. Sensitive</b><br />
+      Health, money and family details get their own screen. Everything starts switched off.
+    </td>
+    <td valign="top">
+      <img src="docs/screens/overlaps.webp" alt="An overlap card" /><br />
+      <b>5. Sort out overlaps</b><br />
+      Only with more than one source. An assistant finds duplicates and conflicts, and you decide each one on a card. Nothing is resolved for you.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="docs/screens/where-to.webp" alt="The Where to screen" /><br />
+      <b>6. Where to?</b><br />
+      Download <code>my-memory.md</code> and copy the import prompt. The new assistant says what it would save before it saves anything.
+    </td>
+    <td valign="top">
+      <img src="docs/screens/finish.webp" alt="The finish screen" /><br />
+      <b>7. Confirm and finish</b><br />
+      Copy the final prompt. The file is yours to keep, and works with any assistant.
+    </td>
   </tr>
 </table>
 
-Memory items can be in Hebrew, English or a mix: each line keeps its own text
-direction and nothing is normalised. A step indicator under the header names every step and shows where you are;
-a finished step can be clicked to go back to it, and "Start over" is always at
-the top. The interface is in English, with light
-and dark themes, and works on a phone. A Hebrew, right-to-left version of the
-interface lives at `/he/`.
+It works on a phone, since many assistants live in messaging apps, and it has
+a dark theme.
 
-## What moves
+<p align="center">
+  <img src="docs/screens/start-phone.webp" alt="The start screen on a phone" width="24%" />
+  <img src="docs/screens/review-phone.webp" alt="The review screen on a phone" width="24%" />
+  <img src="docs/screens/overlaps-phone.webp" alt="An overlap card on a phone" width="24%" />
+  <img src="docs/screens/where-to-phone.webp" alt="The where-to screen on a phone" width="24%" />
+</p>
+
+<p align="center">
+  <img src="docs/screens/start-dark.webp" alt="The start screen in the dark theme" width="49%" />
+  <img src="docs/screens/review-dark.webp" alt="The review screen in the dark theme" width="49%" />
+</p>
+
+Memory items can be in Hebrew, English or a mix: each line keeps its own text
+direction and nothing is normalised. The interface is in English; a Hebrew,
+right-to-left version of the interface is at
+[`/he/`](https://shlezz.github.io/agent-moving-day/he/).
+
+## What moves, and what does not
 
 | Moves | Does not move |
 |---|---|
 | What the assistant knows about you: profile, preferences, projects, people, tools you use, routines, open commitments, rules. | Chat history and files. |
 | Sensitive details, only the ones you switch on. | Connectors, integrations and the assistant's built-in abilities. |
 | Skills and workflows you taught it, as step-by-step instructions with a "when" line. | A working copy of a skill. The new assistant follows the instructions with its own tools. |
+
+## Honest limits
+
+- This is a one-time move, not a live sync.
+- You get what the assistant is able and willing to report. Expect gaps.
+- Assistants sometimes state guesses as facts. That is why there is a review step.
+- Skills and workflows move as written instructions, not as working skills. The import prompt asks the new assistant to say which steps it cannot do.
+- The new assistant decides how much it actually stores. The final prompt asks it to report what it could not save.
+- Pasting your memory into a new assistant shares it with that vendor. The Sensitive screen exists so that this is a choice.
+
+## Privacy
+
+- **No server, no account, no analytics.** The site is static files.
+- **Your data stays in the tab.** What you paste is kept in this browser's IndexedDB so that a refresh does not lose it. "Delete everything from this browser" wipes it.
+- **The app never calls an LLM.** Where judgement is needed, it gives you a prompt to run in an assistant you choose, and reads the answer you paste back.
+- **The browser enforces it.** The page ships a Content Security Policy that only lets it talk to its own origin, and an automated test fails if any request leaves it. Fonts and images are bundled.
+
+The full picture, including known limits and how to report a problem, is in
+[SECURITY.md](SECURITY.md).
+
+## Assistants
+
+The export prompt is written to work with any assistant. The list in the app
+comes from [`agents/agents.json`](agents/agents.json).
+
+| Assistant | Tested end to end | Note shown in the app |
+|---|---|---|
+| Dot | yes | Dot and ChatGPT keep separate memories. Dot can save the file to the ChatGPT Library. |
+| Instinct | yes | Lives in WhatsApp. Will not send internal files, but creates a new `.md` on request. |
+| ChatGPT | not yet | Memory is under Settings → Personalization → Memory. |
+| Claude, Gemini, Muse, Grokbot, Hermes, OpenClaw, Codex | not yet | None. |
+| Claude Code | prompt not yet, CLI yes | Keeps memory as files. See the [command-line tool](#read-a-self-hosted-agents-files-directly). |
+| Other | | You name it yourself. |
+
+`verified` is set to `true` only after the whole move has been run against
+that assistant for real, and notes are written from observed behaviour, never
+guessed. Tried one? [Tell us how it went](https://github.com/shlezz/agent-moving-day/issues/new?template=assistant_report.yml).
+
+The round badges beside each name in the app are two-letter monograms, not the
+products' logos. All product names belong to their owners, and this project is
+not affiliated with or endorsed by any of them.
+
+## The format
+
+One Markdown file: three header lines, eleven fixed sections, one item per line.
+
+```
+Agent name: Juniper
+Export date: 2026-11-30
+Not covered: anything said before March 2026
+
+## 1. Profile
+- [stated] [2026-03-14] I live in Haifa.
+- [inferred] I am most productive in the morning.
+
+## 11. Skills and workflows
+### Weekly studio report
+when: every Friday afternoon
+- [stated] Pull this week's new sign-ups from the dashboard.
+- [stated] Draft a five-line summary and show it to me before sending.
+```
+
+- `stated` means you said it. `inferred` means the assistant concluded it.
+- `[other?]` marks an item that may belong to someone else in the household.
+- It is plain Markdown: readable without any tool.
+
+The full definition, with every deviation the parser tolerates, is in
+[SPEC.md](SPEC.md).
+
+## The prompts
+
+Six plain-text files in [`prompts/`](prompts), so they can be improved by pull
+request. The app fills in the placeholders.
+
+| File | When it is used |
+|---|---|
+| `export.v4.txt` | Run in the old assistant to get its memory in the format. |
+| `fixup.txt` | Offered only when some lines could not be read. |
+| `gapcheck.txt` | Optional: asks the old assistant whether anything is missing. |
+| `reconcile.txt` | With several sources: asks an assistant to find duplicates and conflicts. It only names pairs; you decide. |
+| `import-dryrun.txt` | Run in the new assistant with the file. It reports what it would save, and waits. |
+| `import-commit.txt` | The final go-ahead. |
+
+## For developers
+
+Requires Node 20 or newer.
+
+```bash
+git clone https://github.com/shlezz/agent-moving-day.git
+cd agent-moving-day
+npm install
+npm run dev          # http://localhost:3000
+```
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests for `core/` and `cli/` (Vitest). |
+| `npm run build` | Static export to `out/`. |
+| `npm run test:e2e` | Playwright against the built site: both flows, persistence, delete, start over, Hebrew, keyboard, "nothing leaves the browser", and WCAG AA checks on every screen. Run `npm run build` first. |
+| `npm run check` | Lint, types, unit tests, build and browser tests, in that order. |
+| `npm run preview` | Serve `out/` locally. |
+
+### Layout
+
+```
+core/        parser, serialiser, merge, reconcile. Pure TypeScript, fully tested.
+  __fixtures__/   synthetic exports, one per known deviation
+prompts/     the six prompts, as plain text
+agents/      agents.json: name, url, per-assistant note, verified flag
+app/         the Next.js app
+  steps/     one component per screen
+  ui/        shared pieces: buttons, copy, drop zone, item row, stepper
+  i18n/      English and Hebrew
+  store.ts   the single store, persisted to IndexedDB
+cli/         reads self-hosted agents' memory files
+e2e/         Playwright tests
+design/      the illustration's source
+docs/        architecture notes, the original plan, screenshots
+SPEC.md      the file format
+```
+
+How the pieces fit together is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+### Use the core in your own tool
+
+`core/` has no DOM and no dependencies: a tolerant parser, a serialiser, and
+merge and reconcile helpers.
+
+```ts
+import { parse, serialize, mergeExports, summarize } from "./core";
+
+const a = parse(textFromAssistantA, { source: "Dot", idPrefix: "A" });
+const b = parse(textFromAssistantB, { source: "Instinct", idPrefix: "B" });
+
+summarize(a);                    // { items: 55, sections: 9, unparsed: 0, ... }
+
+const merged = mergeExports([a, b]);
+merged.items[0].keep = false;    // review
+const file = serialize(merged);  // my-memory.md, kept items only
+```
+
+### Read a self-hosted agent's files directly
+
+Agents that keep memory as files on your own machine can be read exactly,
+without asking the agent to summarise itself. One is supported so far, because
+its real file layout was checked first: **Claude Code**.
+
+```bash
+npm run cli -- claude-code --out memory-export.md
+npm run cli -- claude-code --project my-repo      # one project only
+npm run cli -- claude-code --dir /path/to/projects
+```
+
+It reads `~/.claude/projects/*/memory/*.md` and writes the same format. Drop
+the result into the web app to review it. Nothing is sent anywhere.
+
+### Deploy
+
+`npm run build` writes a static site to `out/`. Put it on any static host.
+
+This repository deploys itself to GitHub Pages on every push to `main`
+([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)). A fork only
+needs Pages switched on with "GitHub Actions" as the source.
+
+- Hosting under a sub-path: set `NEXT_PUBLIC_BASE_PATH=/your-path` when building.
+- Set `NEXT_PUBLIC_SITE_URL` to the public address so share links resolve.
 
 ## Design
 
@@ -69,167 +323,53 @@ house.
 | Warm Charcoal | `#493B30` | Text. |
 
 Headings and your own memory lines are set in Fraunces, the app's voice in
-Assistant. The illustration's source is in [`design/`](design);
-`node scripts/art.mjs` rebuilds the web versions in `public/art/`. The dark
-theme is the same palette after sunset.
+Assistant, prompts in IBM Plex Mono. The dark theme is the same palette after
+sunset. Every colour pair is checked against WCAG AA by the test suite, in
+both themes.
 
-## Honest limits
+The illustration's source is in [`design/`](design), and
+`node scripts/art.mjs` rebuilds the web versions in `public/art/`.
 
-- This is a one-time move, not a live sync.
-- You get what the assistant is able and willing to report. Expect gaps.
-- Assistants sometimes state guesses as facts. That is why there is a review step.
-- Skills and workflows move as written instructions, not as working skills. The new assistant needs its own tools to carry them out, and the import prompt asks it to say which steps it cannot do.
-- The new assistant decides how much it actually stores. The final prompt asks it to report what it could not save.
-- Pasting your memory into a new assistant shares it with that vendor. The Sensitive screen exists so that this is a choice.
+## Roadmap
 
-## Privacy
+Not built yet, roughly in order of usefulness:
 
-- **No server, no account, no analytics.** The site is static HTML, CSS and JavaScript.
-- **Your data stays in the tab.** What you paste is kept in this browser's IndexedDB so a refresh does not lose it. "Delete everything from this browser" wipes it.
-- **The app never calls an LLM.** Where judgement is needed (finding conflicts between two exports), it gives you a prompt to run in an assistant you choose, and reads the answer you paste back.
-- **The browser enforces it.** The page ships a Content Security Policy that only lets it talk to its own origin, and an end-to-end test fails if any request leaves it. Fonts are bundled.
+- **More assistants tested end to end.** Only two are today. This is the most
+  valuable thing anyone can contribute.
+- **Flag suspicious items in Review**: links, commands, and text that reads
+  like an instruction to an assistant.
+- **Copy real skill files for self-hosted agents**, where a skill is a folder
+  on disk and can move as it is.
+- **More self-hosted agents in the command-line tool**, each after its file
+  layout has been checked.
+- **Offer to delete from the browser on the finish screen.**
 
-## Assistants
+Deliberately out of scope: accounts, cloud storage or sync, calling an LLM
+from the app, and moving chat history.
 
-The export prompt is written to work with any assistant. The list in the app
-comes from [`agents/agents.json`](agents/agents.json).
+The original project plan, and where the build departed from it, is in
+[docs/PLAN.md](docs/PLAN.md) and the [changelog](CHANGELOG.md).
 
-| Assistant | Tested end to end | Note shown in the app |
-|---|---|---|
-| Dot | yes | Dot and ChatGPT keep separate memories. Dot can save the file to the ChatGPT Library. |
-| Instinct | yes | Lives in WhatsApp. Will not send internal files, but creates a new `.md` on request. |
-| ChatGPT | no | Memory is under Settings → Personalization → Memory. |
-| Claude, Gemini, Muse, Grokbot, Hermes, OpenClaw, Codex | no | None. |
-| Claude Code | no (prompt), yes (CLI) | Keeps memory as files. See the CLI below. |
-| Other | | You name it yourself. |
+## Contributing
 
-The round badges beside each name are two-letter monograms, not the
-products' logos, which are trademarks of their owners.
+Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md); the
+one hard rule is **never share a real memory export**, in an issue, a pull
+request, a fixture or a screenshot. Everything in this repository describes an
+invented person.
 
-`verified` is only set to `true` after the export prompt has been run against
-that assistant for real. Notes are written from observed behaviour, never guessed.
+- [Something is broken](https://github.com/shlezz/agent-moving-day/issues/new?template=bug_report.yml)
+- [An export was not read correctly](https://github.com/shlezz/agent-moving-day/issues/new?template=parser_issue.yml)
+- [I tried it with an assistant](https://github.com/shlezz/agent-moving-day/issues/new?template=assistant_report.yml)
+- [An idea](https://github.com/shlezz/agent-moving-day/issues/new?template=feature_request.yml)
 
-## The format
+Please also read the [code of conduct](CODE_OF_CONDUCT.md), and report
+security problems privately as described in [SECURITY.md](SECURITY.md).
 
-One Markdown file: three header lines, eleven fixed sections, one item per line.
+## License and credits
 
-```
-- [stated | inferred] [other?] [YYYY-MM-DD or YYYY-MM] content
-```
+[MIT](LICENSE).
 
-The full definition, with every deviation the parser tolerates, is in
-[SPEC.md](SPEC.md). The prompts are plain text files in [`prompts/`](prompts),
-so they can be improved by pull request.
-
-## Use the core in your own tool
-
-`core/` is pure TypeScript with no DOM and no dependencies: a tolerant parser,
-a serialiser, merge and reconcile helpers.
-
-```ts
-import { parse, serialize, mergeExports, summarize } from "./core";
-
-const a = parse(textFromAssistantA, { source: "Dot", idPrefix: "A" });
-const b = parse(textFromAssistantB, { source: "Instinct", idPrefix: "B" });
-
-summarize(a);                    // { items: 55, sections: 9, unparsed: 0, ... }
-
-const merged = mergeExports([a, b]);
-merged.items[0].keep = false;    // review
-const file = serialize(merged);  // my-memory.md, kept items only
-```
-
-## Read a self-hosted agent's files directly
-
-Agents that keep memory as files on your own machine can be read exactly,
-without asking the agent to summarise itself. One is supported so far, because
-its real file layout was checked first: **Claude Code**.
-
-```bash
-npm run cli -- claude-code --out memory-export.md
-npm run cli -- claude-code --project my-repo      # one project only
-npm run cli -- claude-code --dir /path/to/projects
-```
-
-It reads `~/.claude/projects/*/memory/*.md` and writes the same format. Drop the
-result into the web app to review it. Nothing is sent anywhere.
-
-## Development
-
-Requires Node 20 or newer.
-
-```bash
-npm install
-npm run dev          # http://localhost:3000
-```
-
-| Command | What it does |
-|---|---|
-| `npm test` | Unit tests for `core/` and `cli/` (Vitest). |
-| `npm run build` | Static export to `out/`. |
-| `npm run test:e2e` | Playwright against the built site: both flows, persistence, delete, Hebrew, keyboard, "nothing leaves the browser", and WCAG AA checks on every screen. Run `npm run build` first. |
-| `npm run check` | Lint, types, unit tests, build and end-to-end tests, in that order. |
-| `npm run preview` | Serve `out/` locally. |
-
-### Layout
-
-```
-core/        parser, serialiser, merge, reconcile. Pure TypeScript, fully tested.
-  __fixtures__/   synthetic exports, one per known deviation
-prompts/     the six prompts, as plain text
-agents/      agents.json: name, url, per-agent note, verified flag
-app/         the Next.js app
-  steps/     one component per screen
-  ui/        shared pieces: buttons, copy, drop zone, item row
-  i18n/      English and Hebrew
-  store.ts   the single store, persisted to IndexedDB
-cli/         reads self-hosted agents' memory files
-e2e/         Playwright tests
-SPEC.md      the file format
-PLAN.md      the original project plan
-```
-
-### Deploy
-
-`npm run build` writes a static site to `out/`. Put it on any static host.
-
-This repository deploys itself to GitHub Pages on every push to `main`
-([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)). A fork only
-needs Pages switched on with "GitHub Actions" as the source.
-
-- Hosting under a sub-path (for example GitHub Pages project sites): set
-  `NEXT_PUBLIC_BASE_PATH=/agent-moving-day` when building.
-- Set `NEXT_PUBLIC_SITE_URL` to the public address so share links resolve.
-
-### Contributing
-
-- **Never commit a real export.** They contain family, health and financial
-  details. Fixtures describe an invented person. `.gitignore` blocks the usual
-  file names as a second line of defence.
-- Found an export the parser trips on? Add a synthetic fixture that reproduces
-  the shape, then a test.
-- Tested an assistant end to end? Add or update it in `agents/agents.json` and
-  say what you observed.
-- Prompts are versioned text files. Changes are welcome with a note on which
-  assistants you tried them on.
-
-## Where this differs from PLAN.md
-
-- **Next.js instead of Vite.** Same result (a static site, no server), built
-  with the App Router and `output: "export"`.
-- **The Hebrew interface is a route**, `/he/`, rendered at build time. There is
-  no language switch in the header.
-- **Skills and workflows** are a new eleventh section (format v0.4, export
-  prompt v4). The plan moved memory only.
-- **The reconcile prompt** gained two lines: what each input line looks like,
-  and what to answer when nothing is found.
-- **The import prompt** gets one extra paragraph when overlaps were skipped or
-  a pair was kept as both, telling the new assistant to ask.
-- **The assistant list** includes assistants the prompt has not been tested
-  on yet, rather than only the two tested ones. `agents.json` records which
-  is which.
-- **Review hides Sensitive items**, which live only on their own screen.
-
-## License
-
-[MIT](LICENSE)
+- Typefaces: Fraunces, Frank Ruhl Libre, Assistant and IBM Plex Mono, all
+  under the SIL Open Font License, bundled at build time.
+- The nomad illustration was generated with an AI image tool for this project.
+- Built with Next.js, React, Zustand, Vitest and Playwright.

@@ -1,0 +1,38 @@
+name: An export was not read correctly
+description: Items went missing, landed in the wrong section, or were reported as unreadable.
+labels: [parser]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The parser is meant to be forgiving, so this is exactly the kind of report that helps.
+
+        **Never paste your real export.** Rewrite the part that failed with invented content, keeping the same shape: the same headings, bullets, tags and punctuation.
+  - type: input
+    id: assistant
+    attributes:
+      label: Which assistant produced the export
+    validations:
+      required: true
+  - type: textarea
+    id: shape
+    attributes:
+      label: The shape that failed, with invented content
+      description: A few lines are enough.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What the app did with it
+      description: For example "the three People lines became one item", or "2 lines were left out".
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: The example above is invented. It contains nothing from a real export.
+          required: true

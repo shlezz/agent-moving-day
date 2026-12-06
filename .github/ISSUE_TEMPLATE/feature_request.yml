@@ -1,0 +1,19 @@
+name: An idea
+description: Something the app should do, or do differently.
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: The situation, before the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+  - type: markdown
+    attributes:
+      value: |
+        A few things are deliberately out of scope: accounts, cloud storage or sync, calling an LLM from the app, and moving chat history.
