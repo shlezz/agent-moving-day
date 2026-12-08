@@ -51,17 +51,19 @@ CI runs the same things on every pull request.
 5. If it is a new kind of deviation, add a row to the tolerance table in
    `SPEC.md`.
 
-### You tested an assistant end to end
+### You tested an assistant
 
-Run the export prompt, the import prompt and the final prompt for real, then
-update `agents/agents.json`:
+Run the prompts for real: the export prompt at least, and ideally the import
+and final prompts too. Then update `agents/agents.json`:
 
-- Set `verified` to `true` only if you ran the whole move.
+- Set `verified` to `true` only if you ran the export prompt against that
+  assistant yourself and the app read the result.
 - For a new assistant, add its own icon as described in
   `design/agent-icons/README.md`. Without one, the app shows a two-letter
   monogram.
 - Write the `tip` from what you observed. Do not guess.
-- Say in the pull request what you did and what the assistant did.
+- Say in the pull request which prompt versions you used, how far you got
+  (export only, or the whole move), and what the assistant did.
 
 ### You improved a prompt
 

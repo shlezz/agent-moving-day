@@ -166,18 +166,25 @@ The full picture, including known limits and how to report a problem, is in
 The export prompt is written to work with any assistant. The list in the app
 comes from [`agents/agents.json`](agents/agents.json).
 
-| Assistant | Tested end to end | Note shown in the app |
+| Assistant | Export tried for real | Note shown in the app |
 |---|---|---|
-| Dot | yes | Dot and ChatGPT keep separate memories. Dot can save the file to the ChatGPT Library. |
-| Instinct | yes | Lives in WhatsApp. Will not send internal files, but creates a new `.md` on request. |
+| Dot | yes, with an earlier version of the prompt | Dot and ChatGPT keep separate memories. Dot can save the file to the ChatGPT Library. |
+| Instinct | yes, with an earlier version of the prompt | Lives in WhatsApp. Will not send internal files, but creates a new `.md` on request. |
 | ChatGPT | not yet | Memory is under Settings → Personalization → Memory. |
 | Claude, Gemini, Muse, Grokbot, Hermes, OpenClaw, Codex | not yet | None. |
 | Claude Code | prompt not yet, CLI yes | Keeps memory as files. See the [command-line tool](#read-a-self-hosted-agents-files-directly). |
 | Other | | You name it yourself. |
 
-`verified` is set to `true` only after the whole move has been run against
-that assistant for real, and notes are written from observed behaviour, never
-guessed. Tried one? [Tell us how it went](https://github.com/shlezz/agent-moving-day/issues/new?template=assistant_report.yml).
+**What has and has not been tried.** The export prompt was run against two
+real assistants while the format was being designed, and the findings shaped
+it. The current export prompt (v4, which adds skills) and the two import
+prompts have not yet been run end to end against a real assistant by the
+maintainers. The parser, the merge and the interface are covered by automated
+tests; how well each assistant follows the prompts is the open question.
+
+`verified` in `agents.json` means the export prompt has been run against that
+assistant for real. Notes are written from observed behaviour, never guessed.
+Tried one? [Tell us how it went](https://github.com/shlezz/agent-moving-day/issues/new?template=assistant_report.yml).
 
 The icon beside each name in the app is the product's own, shown only so you
 can recognise the assistant you use. Names and icons belong to their owners,
@@ -338,8 +345,9 @@ The illustration's source is in [`design/`](design), and
 
 Not built yet, roughly in order of usefulness:
 
-- **More assistants tested end to end.** Only two are today. This is the most
-  valuable thing anyone can contribute.
+- **Real-world testing.** Run the whole move, export and import, against
+  real assistants with the current prompts, and record what each one does.
+  This is the most valuable thing anyone can contribute.
 - **Flag suspicious items in Review**: links, commands, and text that reads
   like an instruction to an assistant.
 - **Copy real skill files for self-hosted agents**, where a skill is a folder

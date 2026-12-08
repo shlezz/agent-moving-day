@@ -7,7 +7,7 @@ export interface Agent {
   icon?: string;
   /** Where to open the assistant, when it has a web address. */
   url?: string;
-  /** True only when the export prompt was run against it end to end. */
+  /** True only when the export prompt has been run against it for real. */
   verified: boolean;
   /** A one-line note for this assistant. Only written from observed behaviour. */
   tip?: { en: string; he: string };

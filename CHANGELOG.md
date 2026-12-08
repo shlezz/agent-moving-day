@@ -15,6 +15,9 @@ All notable changes to this project are written here. The format follows
 
 ### Changed
 
+- The README now says plainly what has been tried against real assistants
+  and what has not: an earlier export prompt on two assistants, and nothing
+  yet for the current export prompt or the import prompts.
 - **Licensing.** The app (interface, design, illustration and tooling) is now
   under the PolyForm Noncommercial License 1.0.0: free to use, study, change
   and share for non-commercial purposes, not to be sold or used commercially.
