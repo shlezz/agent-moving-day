@@ -179,9 +179,11 @@ comes from [`agents/agents.json`](agents/agents.json).
 that assistant for real, and notes are written from observed behaviour, never
 guessed. Tried one? [Tell us how it went](https://github.com/shlezz/agent-moving-day/issues/new?template=assistant_report.yml).
 
-The round badges beside each name in the app are two-letter monograms, not the
-products' logos. All product names belong to their owners, and this project is
-not affiliated with or endorsed by any of them.
+The icon beside each name in the app is the product's own, shown only so you
+can recognise the assistant you use. Names and icons belong to their owners,
+are not covered by this repository's licenses, and this project is not
+affiliated with or endorsed by any of them. Where each icon came from is listed
+in [`design/agent-icons/`](design/agent-icons/README.md).
 
 ## The format
 

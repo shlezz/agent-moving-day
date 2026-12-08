@@ -2,6 +2,7 @@
   {
     "id": "dot",
     "name": "Dot",
+    "icon": "dot.webp",
     "verified": true,
     "tip": {
       "en": "Dot and ChatGPT keep two separate memories. Run the prompt in Dot, and consider a second run in regular ChatGPT. Dot can save the file to your ChatGPT Library.",
@@ -11,6 +12,7 @@
   {
     "id": "instinct",
     "name": "Instinct",
+    "icon": "instinct.webp",
     "verified": true,
     "tip": {
       "en": "Instinct lives in WhatsApp. It will not send its internal files, but it will create a new .md file when you ask.",
@@ -20,6 +22,7 @@
   {
     "id": "chatgpt",
     "name": "ChatGPT",
+    "icon": "chatgpt.webp",
     "url": "https://chatgpt.com",
     "verified": false,
     "tip": {
@@ -27,20 +30,58 @@
       "he": "הזיכרון של ChatGPT נמצא תחת Settings → Personalization → Memory. אם יש לך גם Dot, יש לו זיכרון נפרד משלו, אז כדאי להריץ את הפרומפט גם שם."
     }
   },
-  { "id": "claude", "name": "Claude", "url": "https://claude.ai", "verified": false },
-  { "id": "gemini", "name": "Gemini", "url": "https://gemini.google.com", "verified": false },
-  { "id": "muse", "name": "Muse", "verified": false },
-  { "id": "grokbot", "name": "Grokbot", "verified": false },
-  { "id": "hermes", "name": "Hermes", "verified": false },
-  { "id": "openclaw", "name": "OpenClaw", "verified": false },
+  {
+    "id": "claude",
+    "name": "Claude",
+    "icon": "claude.webp",
+    "url": "https://claude.ai",
+    "verified": false
+  },
+  {
+    "id": "gemini",
+    "name": "Gemini",
+    "icon": "gemini.webp",
+    "url": "https://gemini.google.com",
+    "verified": false
+  },
+  {
+    "id": "muse",
+    "name": "Muse",
+    "icon": "muse.webp",
+    "verified": false
+  },
+  {
+    "id": "grokbot",
+    "name": "Grokbot",
+    "icon": "grokbot.webp",
+    "verified": false
+  },
+  {
+    "id": "hermes",
+    "name": "Hermes",
+    "icon": "hermes.webp",
+    "verified": false
+  },
+  {
+    "id": "openclaw",
+    "name": "OpenClaw",
+    "icon": "openclaw.webp",
+    "verified": false
+  },
   {
     "id": "claude-code",
     "name": "Claude Code",
+    "icon": "claude-code.webp",
     "verified": false,
     "tip": {
       "en": "Claude Code keeps its memory as files on your machine. The prompt works here too. For an exact copy, the repository has a small command-line tool that reads those files directly.",
       "he": "Claude Code שומר את הזיכרון שלו כקבצים במחשב שלך. הפרומפט עובד גם כאן. להעתקה מדויקת יש במאגר הקוד כלי שורת פקודה קטן שקורא את הקבצים ישירות."
     }
   },
-  { "id": "codex", "name": "Codex", "verified": false }
+  {
+    "id": "codex",
+    "name": "Codex",
+    "icon": "codex.webp",
+    "verified": false
+  }
 ]

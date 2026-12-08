@@ -3,6 +3,8 @@ import data from "@/agents/agents.json";
 export interface Agent {
   id: string;
   name: string;
+  /** File name of the product's own icon in /public/agents. */
+  icon?: string;
   /** Where to open the assistant, when it has a web address. */
   url?: string;
   /** True only when the export prompt was run against it end to end. */

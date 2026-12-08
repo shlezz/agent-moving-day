@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { useT } from "../i18n";
 import { AGENTS, OTHER_AGENT_ID } from "../lib/agents";
+import { asset } from "../lib/asset";
 import { CheckIcon } from "./icons";
 
 /** Soft tints from the palette. Charcoal letters read well on all of them. */
@@ -20,10 +21,36 @@ export function monogram(name: string): string {
 }
 
 /**
- * A small round badge for an assistant. These are monograms, not the
- * products' own logos: those are trademarks of their owners.
+ * The small round mark on an assistant's chip: the product's own icon when
+ * we have it, a two-letter monogram otherwise, and a plus for "Other".
  */
-function AgentBadge({ name, index, plus }: { name: string; index: number; plus?: boolean }) {
+function AgentBadge({
+  name,
+  icon,
+  index,
+  plus,
+}: {
+  name: string;
+  icon?: string;
+  index: number;
+  plus?: boolean;
+}) {
+  if (icon) {
+    return (
+      // A small static tile. The sub-path prefix is added by hand.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={asset(`/agents/${icon}`)}
+        width={28}
+        height={28}
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+        draggable={false}
+        className="-ms-1.5 size-7 flex-none rounded-full bg-white object-cover ring-1 ring-line"
+      />
+    );
+  }
   return (
     <span
       aria-hidden="true"
@@ -70,7 +97,10 @@ export function AgentPicker({
         aria-label={legend}
         className="flex flex-wrap gap-2.5"
       >
-        {[...agents.map((a) => ({ id: a.id, name: a.name })), { id: OTHER_AGENT_ID, name: t.common.other }].map(
+        {[
+          ...agents.map((a) => ({ id: a.id, name: a.name, icon: a.icon })),
+          { id: OTHER_AGENT_ID, name: t.common.other, icon: undefined },
+        ].map(
           (agent, index) => {
             const on = selected.includes(agent.id);
             return (
@@ -84,7 +114,12 @@ export function AgentPicker({
                   onToggle(agent.id, agent.id === OTHER_AGENT_ID ? otherName : agent.name)
                 }
               >
-                <AgentBadge name={agent.name} index={index} plus={agent.id === OTHER_AGENT_ID} />
+                <AgentBadge
+                  name={agent.name}
+                  icon={agent.icon}
+                  index={index}
+                  plus={agent.id === OTHER_AGENT_ID}
+                />
                 <span dir="auto">{agent.name}</span>
                 {on ? <CheckIcon size={17} /> : null}
               </button>

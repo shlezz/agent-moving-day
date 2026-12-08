@@ -7,6 +7,12 @@ All notable changes to this project are written here. The format follows
 
 ## 0.5.0 - 2026-12-08
 
+### Added
+
+- **Real assistant icons.** Each assistant chip shows the product's own icon,
+  taken from its official site. Sources are listed in `design/agent-icons/`.
+  An assistant without an icon falls back to a two-letter monogram.
+
 ### Changed
 
 - **Licensing.** The app (interface, design, illustration and tooling) is now

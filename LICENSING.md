@@ -44,7 +44,9 @@ A contribution is licensed under the license of the files it changes: MIT for
 - The typefaces (Fraunces, Frank Ruhl Libre, Assistant, IBM Plex Mono) are
   under the SIL Open Font License and are downloaded at build time.
 - Dependencies keep their own licenses.
-- Product names of AI assistants belong to their owners.
+- The names and icons of AI assistants (in `design/agent-icons/` and
+  `public/agents/`) are trademarks and property of their owners. They are
+  shown only to identify each product, and neither license above covers them.
 
 ## Commercial use
 

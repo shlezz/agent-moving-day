@@ -57,6 +57,9 @@ Run the export prompt, the import prompt and the final prompt for real, then
 update `agents/agents.json`:
 
 - Set `verified` to `true` only if you ran the whole move.
+- For a new assistant, add its own icon as described in
+  `design/agent-icons/README.md`. Without one, the app shows a two-letter
+  monogram.
 - Write the `tip` from what you observed. Do not guess.
 - Say in the pull request what you did and what the assistant did.
 
