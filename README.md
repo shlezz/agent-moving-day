@@ -42,6 +42,9 @@ minutes.
 
 ![A short walk through the whole move](docs/demo.gif)
 
+There is also a [30-second vertical video](docs/video/agent-moving-day-short.mp4)
+for phone feeds, with sound.
+
 ## Contents
 
 - [The move, step by step](#the-move-step-by-step)

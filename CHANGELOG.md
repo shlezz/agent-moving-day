@@ -9,6 +9,8 @@ All notable changes to this project are written here. The format follows
 
 ### Added
 
+- **A short vertical video** (30 seconds, 1080 by 1920, with sound) in
+  `docs/video/`, made by `npm run video` from the real app.
 - **Real assistant icons.** Each assistant chip shows the product's own icon,
   taken from its official site. Sources are listed in `design/agent-icons/`.
   An assistant without an icon falls back to a two-letter monogram.

@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Agent Moving Day: short video stage</title>
+<!--
+  The stage for the short vertical video (1080 x 1920).
+
+  It is one web page that plays the whole film in real time: a text-message
+  scene, a title, the real app running inside a phone frame, and an end card.
+  scripts/video.mjs opens it, records the frames, adds sound and writes the MP4.
+
+  The app inside the phone is the real build, driven by the script below, with
+  the invented person from core/__fixtures__. The page borrows the app's own
+  stylesheet, so colours and typefaces are identical.
+-->
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #fff0d9; }
+  body::before { display: none !important; }
+
+  #stage {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    color: #493b30; font-family: var(--font-sans);
+    background:
+      radial-gradient(120% 60% at 50% 108%, #f6c98f 0%, rgba(253, 221, 184, 0) 62%),
+      linear-gradient(#fff0d9, #fde3c2);
+  }
+
+  /* The dunes and a plant from the illustration, as the ground under every
+     scene. Platforms cover this strip with their own buttons, so nothing
+     important sits here. */
+  #ground {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 470px; pointer-events: none;
+    background: url(/art/desert-nomad.webp) no-repeat; background-size: 2400px auto; background-position: -90px bottom;
+    /* Fade the top into the sky, and the right edge before the picture's other shapes begin. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%), linear-gradient(to left, transparent 2%, #000 16%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, transparent, #000 45%), linear-gradient(to left, transparent 2%, #000 16%);
+    mask-composite: intersect;
+  }
+
+  .scene {
+    position: absolute; inset: 0; opacity: 0; pointer-events: none;
+    transform: translateY(70px) scale(0.985);
+    transition: opacity 180ms ease, transform 260ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+  .scene.on { opacity: 1; transform: none; }
+  .scene.out { opacity: 0; transform: translateY(-90px) scale(0.985); transition-duration: 140ms, 160ms; }
+
+  /* ------------------------------------------------------------- chat */
+  .chat-head {
+    position: absolute; left: 0; right: 0; top: 170px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .avatar {
+    width: 132px; height: 132px; border-radius: 999px; display: grid; place-items: center;
+    background: #493b30; color: #fff0d9;
+  }
+  .avatar.new { background: #e9a34d; color: #3d3027; }
+  .chat-name { font-family: var(--font-serif); font-variation-settings: "SOFT" 100; font-weight: 600; font-size: 50px; line-height: 1; }
+  .chat-sub { font-size: 32px; color: #6e5947; }
+
+  .thread {
+    position: absolute; left: 64px; right: 64px; top: 520px; bottom: 380px;
+    display: flex; flex-direction: column; gap: 26px; justify-content: flex-start;
+  }
+  .bubble {
+    max-width: 880px; padding: 30px 44px; border-radius: 56px;
+    font-size: 57px; line-height: 1.2; font-weight: 600; letter-spacing: -0.012em;
+    transform-origin: bottom left; animation: pop 240ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  .bubble.them { align-self: flex-start; background: #fff9ee; border: 3px solid #ebc99b; border-bottom-left-radius: 14px; }
+  .bubble.me { align-self: flex-end; background: #e9a34d; color: #3d3027; border-bottom-right-radius: 14px; transform-origin: bottom right; }
+  .typing { align-self: flex-start; display: flex; gap: 14px; padding: 38px 44px; border-radius: 52px; border-bottom-left-radius: 14px; background: #fff9ee; border: 3px solid #ebc99b; animation: pop 200ms ease both; }
+  .typing i { width: 20px; height: 20px; border-radius: 999px; background: #9e7a4e; animation: blink 900ms infinite; }
+  .typing i:nth-child(2) { animation-delay: 150ms; }
+  .typing i:nth-child(3) { animation-delay: 300ms; }
+  @keyframes blink { 0%, 60%, 100% { opacity: 0.25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-8px); } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.6) translateY(30px); } }
+
+  /* ------------------------------------------------------------ stamp */
+  #stamp {
+    position: absolute; left: 50%; top: 1400px; z-index: 5; white-space: nowrap;
+    padding: 26px 64px 34px; border-radius: 999px; background: #493b30; color: #fff0d9;
+    font-family: var(--font-serif); font-variation-settings: "SOFT" 100; font-weight: 700; font-size: 104px; letter-spacing: -0.02em;
+    transform: translateX(-50%) rotate(-5deg) scale(3); opacity: 0;
+  }
+  #stamp.on { animation: slam 320ms cubic-bezier(0.2, 0.9, 0.3, 1.25) forwards; }
+  #stamp.ochre { background: #e9a34d; color: #3d3027; }
+  @keyframes slam {
+    0% { opacity: 0; transform: translateX(-50%) rotate(-12deg) scale(3); }
+    70% { opacity: 1; transform: translateX(-50%) rotate(-4deg) scale(0.94); }
+    100% { opacity: 1; transform: translateX(-50%) rotate(-5deg) scale(1); }
+  }
+  #stage.shake { animation: shake 260ms linear; }
+  @keyframes shake { 20% { transform: translate(-10px, 8px); } 40% { transform: translate(9px, -7px); } 60% { transform: translate(-6px, 5px); } 80% { transform: translate(4px, -3px); } }
+
+  /* ------------------------------------------------------------ title */
+  #title-art { position: absolute; left: 0; right: 0; bottom: 0; width: 1080px; height: 1280px; object-fit: cover; object-position: 86% 100%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%); mask-image: linear-gradient(to bottom, transparent, #000 22%); }
+  .title-copy { position: absolute; left: 80px; right: 80px; top: 190px; }
+  .big { font-family: var(--font-serif); font-variation-settings: "SOFT" 100; font-weight: 640; letter-spacing: -0.03em; line-height: 0.98; }
+  .title-copy .big { font-size: 148px; }
+  .title-copy p { margin: 34px 0 0; font-size: 58px; line-height: 1.2; font-weight: 600; color: #6e5947; }
+
+  /* words that pop in one after another */
+  .w { display: inline-block; opacity: 0; transform: translateY(34px) scale(0.9); animation: word 260ms cubic-bezier(0.2, 1.3, 0.4, 1) forwards; }
+  @keyframes word { to { opacity: 1; transform: none; } }
+  .hl { background: #e9a34d; color: #3d3027; border-radius: 999px; padding: 0 0.32em 0.06em; margin: 0 -0.08em; white-space: nowrap; }
+
+  /* -------------------------------------------------------------- app */
+  .cap { position: absolute; left: 70px; right: 70px; top: 160px; display: flex; align-items: center; gap: 30px; height: 250px; }
+  .cap-n {
+    flex: none; width: 124px; height: 124px; border-radius: 999px; display: grid; place-items: center;
+    background: #493b30; color: #fff0d9; font-family: var(--font-serif); font-weight: 700; font-size: 76px; font-variation-settings: "SOFT" 100;
+  }
+  .cap-n.bump { animation: bump 300ms cubic-bezier(0.2, 1.5, 0.4, 1); }
+  @keyframes bump { 0% { transform: scale(0.4) rotate(-20deg); } }
+  .cap-t { font-size: 86px; }
+
+  .phone {
+    position: absolute; left: 67px; top: 440px; width: 946px; height: 1230px; box-sizing: border-box;
+    border: 12px solid #493b30; border-radius: 70px; overflow: hidden; background: #fff0d9;
+    box-shadow: 0 40px 80px -30px rgba(73, 59, 48, 0.45);
+  }
+  .phone.cut { animation: cut 240ms cubic-bezier(0.2, 1.2, 0.4, 1); }
+  @keyframes cut { 0% { transform: scale(0.955) translateY(26px); filter: brightness(1.12); } }
+  #app { width: 461px; height: 603px; border: 0; transform: scale(2); transform-origin: top left; background: #fff0d9; }
+
+  .ripple {
+    position: absolute; z-index: 6; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 999px;
+    background: rgba(73, 59, 48, 0.28); border: 5px solid rgba(73, 59, 48, 0.55); pointer-events: none;
+    animation: ripple 460ms ease-out forwards;
+  }
+  @keyframes ripple { from { transform: scale(0.35); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+
+  /* -------------------------------------------------------------- end */
+  #end-art { position: absolute; left: 50%; top: 150px; width: 430px; height: 544px; margin-left: -215px; object-fit: cover; border-radius: 999px 999px 48px 48px; background: #fdddb8; }
+  .end-copy { position: absolute; left: 70px; right: 70px; top: 760px; text-align: center; }
+  .end-copy .big { font-size: 122px; }
+  .end-copy .line3 { margin-top: 36px; font-size: 70px; }
+  .url {
+    display: inline-block; margin-top: 70px; padding: 30px 54px; border-radius: 999px; background: #493b30; color: #fff0d9;
+    font-size: 46px; font-weight: 700; letter-spacing: -0.01em; opacity: 0;
+  }
+  .url.on { animation: word 320ms cubic-bezier(0.2, 1.3, 0.4, 1) 1350ms forwards; transform: translateY(34px) scale(0.9); }
+  .small { margin-top: 30px; font-size: 38px; color: #6e5947; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ground"></div>
+  <!-- 1 and 4: a text-message conversation -->
+  <section class="scene" id="s-chat">
+    <div class="chat-head">
+      <div class="avatar" id="avatar">
+        <svg width="70" height="70" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.6 5.6 4.9 9.900 10.500 10.500-5.600.6-9.900 4.900-10.500 10.500C11.400 16.900 7.100 12.600 1.500 12 7.100 11.400 11.400 7.100 12 1.500Z"/></svg>
+      </div>
+      <div class="chat-name" id="chat-name"></div>
+      <div class="chat-sub" id="chat-sub"></div>
+    </div>
+    <div class="thread" id="thread"></div>
+  </section>
+
+  <!-- 2: the title -->
+  <section class="scene" id="s-title">
+    <img id="title-art" src="/art/desert-nomad.webp" alt="" />
+    <div class="title-copy">
+      <div class="big" id="title-big"></div>
+      <p id="title-sub"></p>
+    </div>
+  </section>
+
+  <!-- 3: the real app in a phone -->
+  <section class="scene" id="s-app">
+    <div class="cap">
+      <div class="cap-n" id="cap-n">1</div>
+      <div class="cap-t big" id="cap-t"></div>
+    </div>
+    <div class="phone" id="phone"><iframe id="app" src="/" title="The app"></iframe></div>
+  </section>
+
+  <!-- 5: the end card -->
+  <section class="scene" id="s-end">
+    <img id="end-art" src="/art/nomad.webp" alt="" />
+    <div class="end-copy">
+      <div class="big" id="end-1"></div>
+      <div class="big" id="end-2"></div>
+      <div class="big line3" id="end-3"></div>
+      <div class="url" id="end-url"></div>
+      <div class="small" id="end-small"></div>
+    </div>
+  </section>
+
+  <div id="stamp"></div>
+</div>
+
+<script>
+const $ = (selector) => document.querySelector(selector);
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const frame = $("#app");
+const SCALE = 2;
+
+// Every sound in the film is logged here with its time. The recorder turns
+// the list into the audio track afterwards.
+window.__cues = [];
+const cue = (type) => window.__cues.push({ t: Date.now() / 1000, type });
+
+/* ---------------------------------------------------------------- scenes */
+let current = null;
+async function scene(id) {
+  const next = $(id);
+  if (current && current !== next) {
+    current.classList.add("out");
+    current.classList.remove("on");
+    cue("whoosh");
+    await wait(130);
+    current.classList.remove("out");
+  }
+  next.classList.add("on");
+  $("#ground").style.opacity = id === "#s-title" ? "0" : "1";
+  current = next;
+  await wait(200);
+}
+
+/** Text whose words pop in one by one. *Stars* mark the highlighted word. */
+function words(el, text, { step = 85, from = 0 } = {}) {
+  el.innerHTML = "";
+  let i = 0;
+  for (const part of text.split(/(\*[^*]+\*)/).filter(Boolean)) {
+    const highlighted = part.startsWith("*");
+    if (highlighted) {
+      // A highlighted phrase is one pill that pops in whole.
+      const pill = document.createElement("span");
+      pill.className = "w hl";
+      pill.textContent = part.replace(/\*/g, "");
+      pill.style.animationDelay = `${from + i * step}ms`;
+      el.append(pill, " ");
+      i += 2;
+      continue;
+    }
+    for (const word of part.split(" ").filter(Boolean)) {
+      const span = document.createElement("span");
+      span.className = "w";
+      span.textContent = word;
+      span.style.animationDelay = `${from + i * step}ms`;
+      el.append(span, " ");
+      i++;
+    }
+  }
+  return from + i * step;
+}
+
+/* ------------------------------------------------------------------ chat */
+const thread = $("#thread");
+function chatHeader(name, sub, isNew) {
+  thread.innerHTML = "";
+  $("#chat-name").textContent = name;
+  $("#chat-sub").textContent = sub;
+  $("#avatar").classList.toggle("new", !!isNew);
+}
+async function say(who, text) {
+  const bubble = document.createElement("div");
+  bubble.className = `bubble ${who}`;
+  bubble.textContent = text;
+  thread.append(bubble);
+  cue(who === "me" ? "send" : "recv");
+  await wait(240);
+}
+async function typing(ms) {
+  const dots = document.createElement("div");
+  dots.className = "typing";
+  dots.innerHTML = "<i></i><i></i><i></i>";
+  thread.append(dots);
+  cue("type");
+  await wait(ms);
+  dots.remove();
+}
+async function stamp(text, ochre) {
+  const el = $("#stamp");
+  el.textContent = text;
+  el.classList.toggle("ochre", !!ochre);
+  el.classList.remove("on");
+  void el.offsetWidth;
+  el.classList.add("on");
+  cue("stamp");
+  await wait(210);
+  $("#stage").classList.add("shake");
+  await wait(260);
+  $("#stage").classList.remove("shake");
+}
+const hideStamp = () => $("#stamp").classList.remove("on");
+
+/* ------------------------------------------------------------------- app */
+const app = {
+  doc: () => frame.contentDocument,
+  win: () => frame.contentWindow,
+  q: (selector) => frame.contentDocument.querySelector(selector),
+  async waitFor(selector, tries = 100) {
+    for (let i = 0; i < tries; i++) {
+      const el = app.q(selector);
+      if (el) return el;
+      await wait(30);
+    }
+    throw new Error(`The app never showed ${selector}`);
+  },
+  /** A tap, with a visible ripple where the finger lands. */
+  async tap(selector) {
+    const el = await app.waitFor(selector);
+    const box = el.getBoundingClientRect();
+    const phone = $("#phone").getBoundingClientRect();
+    const ripple = document.createElement("div");
+    ripple.className = "ripple";
+    ripple.style.left = `${phone.left + 12 + (box.left + box.width / 2) * SCALE}px`;
+    ripple.style.top = `${phone.top + 12 + (box.top + box.height / 2) * SCALE}px`;
+    $("#stage").append(ripple);
+    setTimeout(() => ripple.remove(), 500);
+    cue("tap");
+    await wait(150);
+    el.click();
+  },
+  async show(selector, block = "center") {
+    (await app.waitFor(selector)).scrollIntoView({ behavior: "smooth", block });
+  },
+  top: () => frame.contentWindow.scrollTo({ top: 0, behavior: "instant" }),
+  async paste(testId, text) {
+    const el = await app.waitFor(`[data-testid="${testId}"]`);
+    const win = app.win();
+    const data = new win.DataTransfer();
+    data.setData("text/plain", text);
+    el.dispatchEvent(new win.ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  },
+  /** A jump cut to the next screen of the app. */
+  async next() {
+    await app.tap("[data-continue]");
+    $("#phone").classList.remove("cut");
+    void $("#phone").offsetWidth;
+    $("#phone").classList.add("cut");
+    await wait(260);
+  },
+};
+
+function caption(n, text) {
+  const badge = $("#cap-n");
+  if (badge.textContent !== String(n)) {
+    badge.textContent = n;
+    badge.classList.remove("bump");
+    void badge.offsetWidth;
+    badge.classList.add("bump");
+  }
+  words($("#cap-t"), text, { step: 70 });
+}
+
+/* ----------------------------------------------------------------- setup */
+let exportText = "";
+
+async function setup() {
+  // An iframe starts out holding a blank page. Wait for the app's own page.
+  await app.waitFor('link[rel="stylesheet"]', 400);
+  await app.waitFor("#flow", 400);
+  const doc = app.doc();
+
+  // Borrow the app's stylesheet and font classes, so this page looks like it.
+  for (const link of doc.querySelectorAll('link[rel="stylesheet"]')) {
+    const copy = document.createElement("link");
+    copy.rel = "stylesheet";
+    copy.href = link.href;
+    document.head.prepend(copy);
+    await new Promise((resolve) => { copy.onload = resolve; copy.onerror = resolve; });
+  }
+  document.documentElement.className = doc.documentElement.className;
+
+  // Inside the phone: no grain (it ruins video compression), no footer, no scrollbars.
+  const style = doc.createElement("style");
+  style.textContent = "body::before{display:none!important} footer{display:none!important} html{scrollbar-width:none} ::-webkit-scrollbar{display:none}";
+  doc.head.append(style);
+  // Copy buttons should simply succeed. There is no person here to grant clipboard access.
+  Object.defineProperty(app.win().navigator, "clipboard", { value: { writeText: async () => {} }, configurable: true });
+
+  await app.waitFor('#flow[data-ready="true"]');
+  exportText = await (await fetch("/__fixtures/clean.md")).text();
+
+  // Walk the app to its first real screen before the film starts.
+  (await app.waitFor("#flow [data-primary]")).click();
+  await app.waitFor('[data-agent="dot"]');
+
+  // Load every weight the film uses before it starts, so no text flashes in a fallback face.
+  const warm = document.createElement("div");
+  warm.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden";
+  for (const family of ["var(--font-serif)", "var(--font-sans)"]) {
+    for (const weight of [400, 560, 600, 640, 700]) {
+      const span = document.createElement("span");
+      span.style.cssText = `font-family:${family};font-weight:${weight};font-variation-settings:"SOFT" 100`;
+      span.textContent = "Agent Moving Day 0123";
+      warm.append(span);
+    }
+  }
+  document.body.append(warm);
+  await document.fonts.ready;
+  await wait(400);
+  await document.fonts.ready;
+  warm.remove();
+  await Promise.all([...document.images].map((img) => (img.complete ? null : new Promise((r) => (img.onload = img.onerror = r)))));
+  window.__ready = true;
+}
+
+/* ------------------------------------------------------------------ film */
+window.__startShow = async function () {
+  window.__cues.length = 0;
+  window.__t0 = Date.now() / 1000;
+
+  // 1. The breakup.
+  chatHeader("Your old assistant", "has known you for two years");
+  await scene("#s-chat");
+  await say("me", "we need to talk.");
+  await wait(620);
+  await typing(430);
+  await say("them", "Of course! Happy to help.");
+  await wait(620);
+  await say("me", "i'm moving to a new assistant.");
+  await wait(560);
+  await typing(680);
+  await say("them", "…after everything I remember about you?");
+  await wait(980);
+  await say("me", "exactly. i want it back.");
+  await wait(700);
+  await stamp("It's moving day.");
+  await wait(950);
+  hideStamp();
+
+  // 2. The title.
+  words($("#title-big"), "Agent Moving Day", { step: 110, from: 160 });
+  words($("#title-sub"), "Take what it *knows* about you.", { step: 80, from: 620 });
+  await scene("#s-title");
+  await wait(2150);
+
+  // 3. The app, in three beats.
+  caption(1, "Ask it what it *knows*");
+  await scene("#s-app");
+  await wait(250);
+  await app.tap('[data-agent="dot"]');
+  await wait(520);
+  await app.next();
+  await app.show('[data-testid="export-drop"]');
+  await wait(650);
+  await app.paste("export-drop", exportText);
+  cue("chime");
+  await app.show('[data-testid="export-result"]');
+  await wait(1500);
+
+  caption(2, "Keep what's *true*");
+  await app.next();
+  await app.show('[data-section="1"]', "start");
+  await wait(650);
+  await app.tap('[data-item="A4"] input');
+  await wait(520);
+  caption(2, "Bin the *guesses*");
+  await app.top();
+  await wait(120);
+  await app.tap('[data-testid="toggle-guesses"]');
+  await app.show('[data-section="1"]', "start");
+  await wait(1150);
+
+  caption(2, "Private stuff starts *off*");
+  await app.next();
+  await app.show('[data-testid="toggle-sensitive"]', "start");
+  await wait(1250);
+
+  caption(3, "Hand it to the *new one*");
+  await app.next();
+  await wait(250);
+  await app.tap('[data-agent="claude"]');
+  await wait(450);
+  await app.show('[data-testid="download"]');
+  await wait(520);
+  await app.tap('[data-testid="download"]');
+  cue("chime");
+  await wait(900);
+
+  // 4. The new one.
+  chatHeader("Your new assistant", "day one", true);
+  await scene("#s-chat");
+  await typing(420);
+  await say("them", "Hi! I hear you like short answers.");
+  await wait(820);
+  await say("me", "we're going to get along.");
+  await wait(520);
+  await stamp("Moved in.", true);
+  await wait(1050);
+  hideStamp();
+
+  // 5. The end card.
+  words($("#end-1"), "No boxes.", { step: 90, from: 150 });
+  words($("#end-2"), "No bubble wrap.", { step: 90, from: 420 });
+  words($("#end-3"), "*Nothing uploaded.*", { step: 90, from: 900 });
+  $("#end-url").textContent = "shlezz.github.io/agent-moving-day";
+  $("#end-url").classList.add("on");
+  words($("#end-small"), "Free. Runs in your browser.", { step: 60, from: 1600 });
+  await scene("#s-end");
+  cue("chime");
+  await wait(3600);
+
+  window.__t1 = Date.now() / 1000;
+  return { t0: window.__t0, t1: window.__t1, cues: window.__cues };
+};
+
+setup().catch((error) => { window.__error = String(error); });
+</script>
+</body>
+</html>

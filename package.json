@@ -34,7 +34,8 @@
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e",
     "cli": "tsx cli/index.ts",
-    "screens": "node scripts/screens.mjs"
+    "screens": "node scripts/screens.mjs",
+    "video": "node scripts/video.mjs"
   },
   "dependencies": {
     "idb-keyval": "^6.3.0",

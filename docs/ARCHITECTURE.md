@@ -103,5 +103,6 @@ Browser tests run against the real static export in `out/`.
 | `scripts/art.mjs` | Builds the web versions of the illustration from `design/`. |
 | `scripts/readme-shots.mjs` | Takes the screenshots in `docs/screens/`. |
 | `scripts/record.mjs` | Records `docs/demo.gif`. Needs ffmpeg. |
+| `scripts/video.mjs` | Makes the short vertical video in `docs/video/`. It plays `video/stage.html`, a page that runs the whole film with the real app inside a phone frame, records every frame, synthesises the sound effects and writes an MP4. Needs ffmpeg. |
 | `scripts/brand-images.mjs` | Renders the share image and the touch icon. |
 | `scripts/screens.mjs` | Walks the flow and saves every screen, for visual checks. |
