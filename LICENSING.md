@@ -48,6 +48,11 @@ A contribution is licensed under the license of the files it changes: MIT for
   `public/agents/`) are trademarks and property of their owners. They are
   shown only to identify each product, and neither license above covers them.
 
+## Who holds the copyright
+
+Nadav Shlezinger, together with the people who have contributed. Each
+contribution stays its author's, licensed as described above.
+
 ## Commercial use
 
 If you want to use the app commercially, open an issue to ask.

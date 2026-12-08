@@ -15,6 +15,9 @@ All notable changes to this project are written here. The format follows
 
 ### Changed
 
+- The project moved to `github.com/shlezz/agent-moving-day`, and the app is
+  now served from `shlezz.github.io/agent-moving-day`.
+- The copyright lines name the maintainer.
 - The README now says plainly what has been tried against real assistants
   and what has not: an earlier export prompt on two assistants, and nothing
   yet for the current export prompt or the import prompts.
