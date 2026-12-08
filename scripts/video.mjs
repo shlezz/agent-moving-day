@@ -97,7 +97,8 @@ cdp.on("Page.screencastFrame", (frame) => {
 });
 await cdp.send("Page.startScreencast", { format: "jpeg", quality: 93, maxWidth: WIDTH, maxHeight: HEIGHT, everyNthFrame: 1 });
 
-const { t0, t1, cues } = await page.evaluate(() => window.__startShow());
+const { t0, t1, cues, drift } = await page.evaluate(() => window.__startShow());
+if (drift > 0) throw new Error(`The frame around the phone moved by ${drift}px during the take. Nothing was written.`);
 await page.waitForTimeout(200);
 await cdp.send("Page.stopScreencast");
 await browser.close();

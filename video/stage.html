@@ -15,11 +15,13 @@
   stylesheet, so colours and typefaces are identical.
 -->
 <style>
-  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #fff0d9; }
+  /* "clip", not "hidden": a hidden box can still be scrolled by script, and
+     scrolling inside the phone used to drag this whole frame upward. */
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: clip; background: #fff0d9; }
   body::before { display: none !important; }
 
   #stage {
-    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    position: fixed; left: 0; top: 0; width: 1080px; height: 1920px; overflow: clip;
     color: #493b30; font-family: var(--font-sans);
     background:
       radial-gradient(120% 60% at 50% 108%, #f6c98f 0%, rgba(253, 221, 184, 0) 62%),
@@ -319,8 +321,22 @@ const app = {
     await wait(150);
     el.click();
   },
-  async show(selector, block = "center") {
-    (await app.waitFor(selector)).scrollIntoView({ behavior: "smooth", block });
+  /**
+   * Bring something into view inside the phone. This moves only the app's
+   * own window: scrollIntoView would also scroll the frame around it.
+   */
+  async show(selector, block = "center", behavior = "smooth") {
+    const el = await app.waitFor(selector);
+    const win = app.win();
+    const box = el.getBoundingClientRect();
+    const offset = block === "center" ? (win.innerHeight - box.height) / 2 : 16;
+    win.scrollTo({ top: Math.max(0, win.scrollY + box.top - offset), behavior });
+  },
+  /** The little bounce that marks a jump cut. */
+  bump() {
+    $("#phone").classList.remove("cut");
+    void $("#phone").offsetWidth;
+    $("#phone").classList.add("cut");
   },
   top: () => frame.contentWindow.scrollTo({ top: 0, behavior: "instant" }),
   async paste(testId, text) {
@@ -333,9 +349,7 @@ const app = {
   /** A jump cut to the next screen of the app. */
   async next() {
     await app.tap("[data-continue]");
-    $("#phone").classList.remove("cut");
-    void $("#phone").offsetWidth;
-    $("#phone").classList.add("cut");
+    app.bump();
     await wait(260);
   },
 };
@@ -405,6 +419,13 @@ async function setup() {
 }
 
 /* ------------------------------------------------------------------ film */
+// The outer frame should never move. Remember it if it does.
+window.__drift = 0;
+window.addEventListener("scroll", () => {
+  window.__drift = Math.max(window.__drift, Math.abs(window.scrollY), Math.abs(document.documentElement.scrollTop));
+  window.scrollTo(0, 0);
+});
+
 window.__startShow = async function () {
   window.__cues.length = 0;
   window.__t0 = Date.now() / 1000;
@@ -444,9 +465,10 @@ window.__startShow = async function () {
   await app.show('[data-testid="export-drop"]');
   await wait(650);
   await app.paste("export-drop", exportText);
+  await app.show('[data-testid="export-result"]', "center", "instant");
+  app.bump();
   cue("chime");
-  await app.show('[data-testid="export-result"]');
-  await wait(1500);
+  await wait(1550);
 
   caption(2, "Keep what's *true*");
   await app.next();
@@ -501,7 +523,7 @@ window.__startShow = async function () {
   await wait(3600);
 
   window.__t1 = Date.now() / 1000;
-  return { t0: window.__t0, t1: window.__t1, cues: window.__cues };
+  return { t0: window.__t0, t1: window.__t1, cues: window.__cues, drift: window.__drift };
 };
 
 setup().catch((error) => { window.__error = String(error); });
