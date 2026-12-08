@@ -240,7 +240,14 @@ interface MemoryExport {
 }
 ```
 
-## 8. Versioning
+## 8. License
+
+This specification, the prompts in [`prompts/`](prompts) and the reference
+implementation in [`core/`](core) are released under the
+[MIT license](LICENSE-MIT). Anyone may implement the format, in any product,
+without asking.
+
+## 9. Versioning
 
 The version is the number in this document's title. A change that makes
 existing files unreadable bumps it. The export prompt carries its own version

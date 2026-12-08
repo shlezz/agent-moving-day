@@ -1,6 +1,6 @@
 {
   "name": "agent-moving-day",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Portable memory for AI assistants: move what one assistant knows about you to the next one.",
   "keywords": [
     "ai",
@@ -13,7 +13,7 @@
     "markdown",
     "nextjs"
   ],
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSING.md",
   "homepage": "https://shlezz.github.io/agent-moving-day/",
   "repository": {
     "type": "git",

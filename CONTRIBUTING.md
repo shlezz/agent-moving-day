@@ -97,6 +97,12 @@ The look is described in the README under "Design". In short:
 - Add or update tests with the change.
 - Update `CHANGELOG.md` under "Unreleased".
 
+## Licensing of contributions
+
+The repository uses two licenses, explained in [LICENSING.md](LICENSING.md).
+A contribution is licensed under the license of the files it changes: MIT for
+`SPEC.md`, `prompts/` and `core/`, PolyForm Noncommercial for everything else.
+
 ## Reporting a security problem
 
 Please do not open a public issue. See [SECURITY.md](SECURITY.md).

@@ -21,7 +21,8 @@
 
 <p align="center">
   <a href="https://github.com/shlezz/agent-moving-day/actions/workflows/ci.yml"><img src="https://github.com/shlezz/agent-moving-day/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-493B30" alt="MIT license" /></a>
+  <a href="LICENSING.md"><img src="https://img.shields.io/badge/app-PolyForm%20Noncommercial-493B30" alt="The app is under the PolyForm Noncommercial license" /></a>
+  <a href="LICENSING.md"><img src="https://img.shields.io/badge/format%20and%20core-MIT-C66B2B" alt="The format and core are under the MIT license" /></a>
   <img src="https://img.shields.io/badge/runs-in%20your%20browser-E9A34D" alt="Runs in your browser" />
   <img src="https://img.shields.io/badge/uploads-nothing-9B8C48" alt="Uploads nothing" />
 </p>
@@ -266,7 +267,8 @@ How the pieces fit together is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ### Use the core in your own tool
 
 `core/` has no DOM and no dependencies: a tolerant parser, a serialiser, and
-merge and reconcile helpers.
+merge and reconcile helpers. It is MIT-licensed, like the format and the
+prompts, so it can go into any project, commercial ones included.
 
 ```ts
 import { parse, serialize, mergeExports, summarize } from "./core";
@@ -367,7 +369,15 @@ security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## License and credits
 
-[MIT](LICENSE).
+Two licenses, depending on the folder. The details are in
+[LICENSING.md](LICENSING.md).
+
+| What | License | In plain words |
+|---|---|---|
+| `SPEC.md`, `prompts/`, `core/` | [MIT](LICENSE-MIT) | The format, the prompts and the parser. Use them for anything, including commercial products. |
+| Everything else | [PolyForm Noncommercial 1.0.0](LICENSE) | The app, its design and illustration. Free to use, study, change and share for non-commercial purposes. Not to be sold or used commercially. |
+
+Using the hosted app to move your own memory needs no license at all.
 
 - Typefaces: Fraunces, Frank Ruhl Libre, Assistant and IBM Plex Mono, all
   under the SIL Open Font License, bundled at build time.

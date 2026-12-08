@@ -5,6 +5,17 @@ All notable changes to this project are written here. The format follows
 
 ## Unreleased
 
+## 0.5.0 - 2026-12-08
+
+### Changed
+
+- **Licensing.** The app (interface, design, illustration and tooling) is now
+  under the PolyForm Noncommercial License 1.0.0: free to use, study, change
+  and share for non-commercial purposes, not to be sold or used commercially.
+  The file format (`SPEC.md`), the prompts and `core/` stay under MIT, so
+  anyone can implement the format. Versions up to 0.4.0 were released under
+  MIT and remain available under it. See `LICENSING.md`.
+
 ## 0.4.0 - 2026-12-06
 
 ### Added
